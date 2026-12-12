@@ -768,8 +768,38 @@
     el.className = "message";
   }
 
-  async function api(action, payload = {}) {
-    async function loadComplaintAttachment(
+ async function api(action, payload = {}) {
+  if (!idToken) throw new Error("سجل الدخول الأول");
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: action,
+      idToken: idToken,
+      payload: payload
+    })
+  });
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("استجابة السيرفر غير مفهومة");
+  }
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "حدث خطأ في الاتصال");
+  }
+
+  return result;
+}
+
+// تحميل صور وفيديوهات الشكاوى
+async function loadComplaintAttachment(
   complaintId,
   fileId,
   containerId,
@@ -811,21 +841,30 @@
     }
 
     const blob = await response.blob();
+
+    if (!blob.size) {
+      throw new Error("الملف المستلم فارغ");
+    }
+
     const fileUrl = URL.createObjectURL(blob);
 
     container.innerHTML = "";
 
     if (mediaType === "image") {
       const img = document.createElement("img");
+
       img.src = fileUrl;
       img.alt = "صورة الشكوى";
       img.style.maxWidth = "100%";
       img.style.maxHeight = "350px";
       img.style.borderRadius = "10px";
       img.style.marginTop = "10px";
+
       container.appendChild(img);
+
     } else {
       const video = document.createElement("video");
+
       video.src = fileUrl;
       video.controls = true;
       video.preload = "metadata";
@@ -833,36 +872,17 @@
       video.style.maxHeight = "350px";
       video.style.borderRadius = "10px";
       video.style.marginTop = "10px";
+
       container.appendChild(video);
     }
 
   } catch (error) {
-    container.textContent = error.message || "حدث خطأ أثناء تحميل المرفق";
+    container.textContent =
+      error.message || "حدث خطأ أثناء تحميل المرفق";
+
+    console.error("Complaint attachment error:", error);
   }
 }
-    if (!idToken) throw new Error("سجل الدخول الأول");
-
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        action: action,
-        idToken: idToken,
-        payload: payload
-      })
-    });
-
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.message || "حدث خطأ في الاتصال");
-    }
-
-    return result;
-  }
-
   // ==========================
   // تسجيل الدخول
   // ==========================
