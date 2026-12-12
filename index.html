@@ -1,750 +1,1742 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Makady Booking System</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Makady Booking System</title>
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;text-align:center;color:#263445}
-header{background:#102b50;color:white;padding:25px 12px}
-header h1{margin:0 0 8px;font-size:25px}
-main{max-width:650px;margin:25px auto;padding:20px}
-.card{background:white;padding:22px;margin:18px 0;border-radius:14px;box-shadow:0 3px 15px #0001}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd4df;border-radius:8px;font-size:15px;background:white}
-textarea{min-height:75px}
-button{background:#102b50;color:white;border:0;border-radius:8px;padding:12px 20px;font-size:15px;margin:5px;cursor:pointer}
-button:disabled{opacity:.5}
-.secondary{background:#687789}
-.appointment{border:1px solid #d6dce5;padding:14px;margin:12px 0;border-radius:9px;text-align:right;white-space:pre-line;line-height:1.8}
-.message{margin:12px;color:#26734d;white-space:pre-wrap}
-.hidden{display:none!important}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1;min-width:120px}
-h2{color:#102b50}
-.small{font-size:13px;color:#667}
-</style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #24334a;
+    }
+
+    :root {
+      --navy: #142d50;
+      --blue: #245b91;
+      --light: #eaf1f8;
+      --border: #dce4ee;
+      --green: #16845b;
+      --red: #c63c48;
+    }
+
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 17px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h2 { margin: 0; font-size: 20px; }
+
+    main {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 15px 40px;
+    }
+
+    .panel, .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 12px rgba(20,45,80,.04);
+    }
+
+    h2, h3 { color: var(--navy); }
+    h3 { margin-top: 0; }
+
+    .hidden { display: none !important; }
+
+    .login-box {
+      max-width: 430px;
+      margin: 75px auto;
+      text-align: center;
+    }
+
+    .login-box h1 { color: var(--navy); }
+
+    .google-holder {
+      display: flex;
+      justify-content: center;
+      margin-top: 25px;
+    }
+
+    .muted { color: #718096; font-size: 13px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+
+    .tile {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 14px;
+      padding: 25px 18px;
+      cursor: pointer;
+      text-align: center;
+      transition: .2s;
+    }
+
+    .tile:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 18px rgba(20,45,80,.08);
+    }
+
+    .tile .symbol {
+      font-size: 35px;
+      margin-bottom: 12px;
+    }
+
+    .tile h3 { margin: 5px 0; }
+    .tile p { color: #718096; font-size: 13px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #cfd9e5;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+      color: #24334a;
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .field { margin-bottom: 13px; }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 17px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      background: var(--blue);
+      color: white;
+      margin: 4px 2px;
+    }
+
+    button:hover { opacity: .9; }
+    button.secondary { background: #64748b; }
+    button.success { background: var(--green); }
+    button.danger { background: var(--red); }
+    button.small { padding: 7px 10px; font-size: 12px; }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .section-title h2 { margin: 0; }
+
+    .message {
+      padding: 11px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 13px;
+      display: none;
+    }
+
+    .message.ok {
+      display: block;
+      background: #e5f6ee;
+      color: #126b49;
+    }
+
+    .message.error {
+      display: block;
+      background: #fdebed;
+      color: #a52c38;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 9px;
+      border-bottom: 1px solid #e6ebf1;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #edf3f9;
+      color: var(--navy);
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      background: #edf1f6;
+    }
+
+    .status.open { background: #fff0d7; color: #875a00; }
+    .status.progress { background: #e5f0ff; color: #245b91; }
+    .status.resolved { background: #e2f5eb; color: #16845b; }
+
+    .patient-result {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rating-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .check-row label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: normal;
+    }
+
+    .check-row input { width: auto; }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    @media(max-width:600px) {
+      header { padding: 14px; }
+      main { margin-top: 15px; }
+      .panel { padding: 14px; }
+      .login-box { margin: 40px auto; }
+    }
+  </style>
 </head>
 
 <body>
 
 <header>
-<h1>مركز مكادي لطب الأسنان</h1>
-<p>Makady Booking System</p>
+  <h2>Makady Booking System</h2>
+  <div class="top-actions">
+    <span id="headerUser" class="muted" style="color:white"></span>
+    <button id="logoutBtn" class="secondary hidden" onclick="logout()">تسجيل خروج</button>
+  </div>
 </header>
 
 <main>
 
-<section id="loginSection" class="card">
-<h2>تسجيل الدخول</h2>
-<p>سجل الدخول باستخدام حساب Google المسجل في النظام</p>
-<div id="googleButton"></div>
-<div id="loginMessage" class="message"></div>
-</section>
+  <!-- تسجيل الدخول -->
+  <section id="loginSection" class="panel login-box">
+    <h1>مركز مكادي لطب الأسنان</h1>
+    <p>Makady Booking System</p>
+    <p class="muted">سجل الدخول باستخدام حساب Google الخاص بك</p>
+    <div class="google-holder">
+      <div id="googleButton"></div>
+    </div>
+    <div id="loginMessage" class="message"></div>
+  </section>
 
-<section id="appSection" class="hidden">
+  <!-- التطبيق -->
+  <section id="appSection" class="hidden">
 
-<div class="card">
-<h2>أهلاً بك في نظام مكادي</h2>
-<div id="userInfo"></div>
-<button class="secondary" onclick="logout()">تسجيل الخروج</button>
-<div id="status" class="message"></div>
-<button onclick="checkConnection()">اختبار الاتصال</button>
-<button onclick="checkDatabase()">اختبار قاعدة البيانات</button>
-</div>
+    <div class="panel">
+      <div class="section-title">
+        <div>
+          <h2 id="welcomeTitle">أهلاً بك</h2>
+          <p id="userInfo" class="muted"></p>
+        </div>
+        <div class="top-actions">
+          <button class="secondary small" onclick="testConnection()">اختبار الاتصال</button>
+          <button class="secondary small" onclick="testDatabase()">اختبار قاعدة البيانات</button>
+        </div>
+      </div>
+      <div id="generalMessage" class="message"></div>
+    </div>
 
-<div id="bookingSection" class="card">
-<h2>حجز موعد جديد</h2>
+    <!-- الشاشة الرئيسية -->
+    <section id="homeSection">
+      <div class="panel">
+        <h2>القائمة الرئيسية</h2>
+        <p class="muted">اختار القسم اللي عايز تشتغل عليه</p>
 
-<input id="patientName" placeholder="اسم المريض">
-<input id="patientPhone" type="tel" placeholder="رقم تليفون المريض">
+        <div class="grid">
+          <div id="bookingTile" class="tile hidden" onclick="showSection('bookingSection')">
+            <div class="symbol">📅</div>
+            <h3>حجز المواعيد</h3>
+            <p>تسجيل ومراجعة مواعيد المرضى</p>
+          </div>
 
-<div class="row">
-<input id="appointmentDate" type="date">
-<input id="appointmentTime" type="time">
-</div>
+          <div id="followUpTile" class="tile hidden" onclick="showSection('followUpSection')">
+            <div class="symbol">📋</div>
+            <h3>قسم المتابعة</h3>
+            <p>بيانات المرضى والمتابعات والشكاوى</p>
+          </div>
 
-<select id="appointmentBranch" onchange="branchChanged()">
-<option value="">اختر الفرع</option>
-</select>
+          <div id="employeesTile" class="tile hidden" onclick="showSection('employeesSection'); loadEmployees()">
+            <div class="symbol">👥</div>
+            <h3>إدارة الموظفين</h3>
+            <p>إضافة الموظفين وتحديد الصلاحيات</p>
+          </div>
 
-<select id="appointmentDepartment" onchange="departmentChanged()" disabled>
-<option value="">اختر القسم</option>
-</select>
+          <div id="complaintsTile" class="tile hidden" onclick="showSection('complaintsSection'); loadComplaints()">
+            <div class="symbol">📝</div>
+            <h3>متابعة الشكاوى</h3>
+            <p>عرض الشكاوى وتحديث حالتها</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<select id="doctorName" disabled>
-<option value="">اختر الدكتور</option>
-</select>
+    <!-- قسم حجز المواعيد -->
+    <section id="bookingSection" class="hidden">
+      <div class="panel">
+        <div class="section-title">
+          <h2>حجز المواعيد</h2>
+          <button class="secondary" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
 
-<select id="appointmentStatus">
-<option value="NotGiven">لم يتم إعطاء الموعد</option>
-<option value="Given">تم إعطاء الموعد</option>
-</select>
+        <div class="form-grid">
+          <div class="field">
+            <label>اسم المريض</label>
+            <input id="appointmentPatientName" placeholder="اسم المريض">
+          </div>
 
-<textarea id="appointmentNotes" placeholder="ملاحظات"></textarea>
+          <div class="field">
+            <label>رقم التليفون</label>
+            <input id="appointmentPatientPhone" type="tel" placeholder="رقم التليفون">
+          </div>
 
-<button id="saveBookingButton" onclick="saveAppointment()">حفظ الحجز</button>
-<div id="bookingMessage" class="message"></div>
-</div>
+          <div class="field">
+            <label>تاريخ الموعد</label>
+            <input id="appointmentDate" type="date">
+          </div>
 
-<div id="employeeSection" class="card hidden">
-<h2>إدارة الموظفين</h2>
-<button onclick="loadEmployees()">عرض الموظفين</button>
-<div id="employeesList" class="small"></div>
+          <div class="field">
+            <label>وقت الموعد</label>
+            <input id="appointmentTime" type="time">
+          </div>
 
-<h3>إضافة موظف جديد</h3>
-<input id="empName" placeholder="اسم الموظف">
-<input id="empEmail" type="email" placeholder="إيميل Gmail">
+          <div class="field">
+            <label>الفرع</label>
+            <select id="appointmentBranch" onchange="updateAppointmentDepartments()">
+              <option value="">اختر الفرع</option>
+            </select>
+          </div>
 
-<select id="empRole">
-<option value="">اختر الدور الوظيفي</option>
-<option value="Admin">Admin</option>
-<option value="PatientManager">Patient Manager</option>
-<option value="Employee">Employee</option>
-<option value="Doctor">Doctor</option>
-</select>
+          <div class="field">
+            <label>القسم</label>
+            <select id="appointmentDepartment" onchange="updateAppointmentDoctors()">
+              <option value="">اختر القسم</option>
+            </select>
+          </div>
 
-<input id="empBranch" placeholder="الفرع">
-<input id="empDepartment" placeholder="القسم">
+          <div class="field">
+            <label>الدكتور</label>
+            <select id="appointmentDoctor">
+              <option value="">اختر الدكتور</option>
+            </select>
+          </div>
 
-<button onclick="saveEmployee()">حفظ الموظف</button>
-<div id="employeeMessage" class="message"></div>
-</div>
-<div id="complaintsSection" class="card hidden">
-  <h2>شكاوى المرضى</h2>
+          <div class="field">
+            <label>حالة الموعد</label>
+            <select id="appointmentStatus">
+              <option value="NotGiven">لم يحضر</option>
+              <option value="Given">تم الحضور</option>
+            </select>
+          </div>
+        </div>
 
-  <div id="doctorFilterContainer" class="hidden">
-    <label>اختر الدكتور لعرض الشكاوى</label>
-    <select id="complaintDoctorFilter" onchange="loadComplaints()">
-      <option value="">كل دكاترة الفرع والقسم</option>
-    </select>
-  </div>
+        <div class="field">
+          <label>ملاحظات</label>
+          <textarea id="appointmentNotes" placeholder="ملاحظات إضافية"></textarea>
+        </div>
 
-  <button onclick="loadComplaints()">تحديث الشكاوى</button>
+        <button onclick="saveAppointment()">حفظ الموعد</button>
+        <div id="appointmentMessage" class="message"></div>
+      </div>
 
-  <div id="complaintsMessage" class="message"></div>
-  <div id="complaintsList"></div>
-</div>
-<div class="card">
-<h2>المواعيد المسجلة</h2>
+      <div class="panel">
+        <div class="section-title">
+          <h3>المواعيد المسجلة</h3>
+          <button class="secondary small" onclick="loadAppointments()">تحديث القائمة</button>
+        </div>
+        <div id="appointmentsContainer"></div>
+      </div>
+    </section>
 
-<button onclick="loadAppointments()">تحديث المواعيد</button>
+    <!-- إدارة الموظفين -->
+    <section id="employeesSection" class="hidden">
+      <div class="panel">
+        <div class="section-title">
+          <h2>إدارة الموظفين</h2>
+          <button class="secondary" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
 
-<select id="appointmentFilter" onchange="renderAppointments()">
-<option value="All">كل المواعيد</option>
-<option value="NotGiven">لم يتم إعطاء الموعد</option>
-<option value="Given">تم إعطاء الموعد</option>
-</select>
+        <h3>إضافة موظف جديد</h3>
 
-<input id="appointmentSearch" placeholder="ابحث باسم المريض أو رقم التليفون" oninput="renderAppointments()">
+        <div class="form-grid">
+          <div class="field">
+            <label>اسم الموظف</label>
+            <input id="employeeName" placeholder="اسم الموظف">
+          </div>
 
-<div id="appointmentsList">اضغط على تحديث المواعيد لعرض الحجوزات.</div>
-</div>
+          <div class="field">
+            <label>إيميل Google</label>
+            <input id="employeeEmail" type="email" placeholder="example@gmail.com">
+          </div>
 
-</section>
+          <div class="field">
+            <label>الوظيفة</label>
+            <select id="employeeRole" onchange="updateEmployeeFields()">
+              <option value="Employee">موظف</option>
+              <option value="PatientManager">Patient Manager</option>
+              <option value="FollowUp">Follow Up</option>
+              <option value="Doctor">Doctor</option>
+              <option value="CenterManager">Center Manager</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>الفرع</label>
+            <select id="employeeBranch">
+              <option value="">اختر الفرع</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>القسم</label>
+            <select id="employeeDepartment">
+              <option value="">اختر القسم</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <label><input type="checkbox" id="employeeBookingAccess" checked> صلاحية حجز المواعيد</label>
+          <label><input type="checkbox" id="employeeFollowUpAccess"> صلاحية قسم المتابعة</label>
+        </div>
+
+        <button onclick="addEmployee()">إضافة الموظف</button>
+        <div id="employeeMessage" class="message"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <h3>الموظفون المسجلون</h3>
+          <button class="secondary small" onclick="loadEmployees()">تحديث</button>
+        </div>
+        <div id="employeesContainer"></div>
+      </div>
+    </section>
+
+    <!-- قسم المتابعة -->
+    <section id="followUpSection" class="hidden">
+
+      <div class="panel">
+        <div class="section-title">
+          <h2>قسم المتابعة</h2>
+          <button class="secondary" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
+
+        <h3>البحث عن مريض</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>اسم المريض أو الكود أو رقم التليفون</label>
+            <input id="patientSearchQuery" placeholder="اكتب بيانات المريض">
+          </div>
+        </div>
+        <button onclick="searchPatients()">بحث</button>
+        <div id="patientSearchMessage" class="message"></div>
+        <div id="patientSearchResults"></div>
+
+        <hr class="divider">
+
+        <h3>إضافة مريض جديد</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>اسم المريض</label>
+            <input id="newPatientName" placeholder="اسم المريض">
+          </div>
+          <div class="field">
+            <label>رقم التليفون</label>
+            <input id="newPatientPhone" placeholder="رقم التليفون">
+          </div>
+          <div class="field">
+            <label>كود المريض (اختياري)</label>
+            <input id="newPatientCode" placeholder="كود المريض">
+          </div>
+        </div>
+        <button class="success" onclick="createNewPatient()">حفظ المريض</button>
+        <div id="newPatientMessage" class="message"></div>
+      </div>
+
+      <div id="selectedPatientPanel" class="panel hidden">
+        <div class="section-title">
+          <h3>ملف المريض</h3>
+          <button class="secondary small" onclick="clearSelectedPatient()">اختيار مريض آخر</button>
+        </div>
+
+        <div id="selectedPatientInfo"></div>
+
+        <hr class="divider">
+
+        <h3>تسجيل متابعة جديدة</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>الفرع</label>
+            <select id="followUpBranch" onchange="updateFollowUpDoctors()">
+              <option value="">اختر الفرع</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>الدكتور</label>
+            <select id="followUpDoctor">
+              <option value="">اختر الدكتور</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rating-row">
+          <div class="field">
+            <label>النظافة</label>
+            <select id="ratingCleanliness">
+              <option value="">التقييم</option>
+              <option value="1">1 - ضعيف</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5 - ممتاز</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>الاستقبال</label>
+            <select id="ratingReception">
+              <option value="">التقييم</option>
+              <option value="1">1 - ضعيف</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5 - ممتاز</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>وقت الانتظار</label>
+            <select id="ratingWaiting">
+              <option value="">التقييم</option>
+              <option value="1">1 - ضعيف</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5 - ممتاز</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>الموظفين</label>
+            <select id="ratingStaff">
+              <option value="">التقييم</option>
+              <option value="1">1 - ضعيف</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5 - ممتاز</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>الدكتور</label>
+            <select id="ratingDoctor">
+              <option value="">التقييم</option>
+              <option value="1">1 - ضعيف</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5 - ممتاز</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>التقييم العام</label>
+            <select id="ratingOverall">
+              <option value="">التقييم</option>
+              <option value="1">1 - ضعيف</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5 - ممتاز</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>ملاحظات المتابعة</label>
+          <textarea id="followUpNotes" placeholder="اكتب ملاحظات المتابعة"></textarea>
+        </div>
+
+        <button onclick="saveNewFollowUp()">حفظ المتابعة</button>
+        <div id="followUpMessage" class="message"></div>
+
+        <hr class="divider">
+
+        <h3>تسجيل شكوى للمريض</h3>
+        <p class="muted">لازم تختار متابعة مسجلة للمريض قبل تسجيل الشكوى.</p>
+
+        <div class="field">
+          <label>المتابعة المرتبطة بالشكوى</label>
+          <select id="complaintFollowUp">
+            <option value="">اختر متابعة</option>
+          </select>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>نوع الشكوى</label>
+            <select id="complaintType">
+              <option value="">اختر نوع الشكوى</option>
+              <option value="Doctor">شكوى من الدكتور</option>
+              <option value="Reception">شكوى من الاستقبال</option>
+              <option value="Waiting">شكوى من الانتظار</option>
+              <option value="Staff">شكوى من الموظفين</option>
+              <option value="Cleanliness">شكوى من النظافة</option>
+              <option value="Other">أخرى</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>الدكتور المسؤول عن الشكوى</label>
+            <select id="complaintResponsibleDoctor">
+              <option value="">اختر الدكتور</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>تفاصيل الشكوى</label>
+          <textarea id="complaintDetails" placeholder="اكتب تفاصيل الشكوى"></textarea>
+        </div>
+
+        <button class="danger" onclick="saveNewComplaint()">تسجيل الشكوى</button>
+        <div id="newComplaintMessage" class="message"></div>
+
+        <hr class="divider">
+
+        <h3>سجل المتابعات</h3>
+        <div id="patientFollowUps"></div>
+
+        <h3>شكاوى المريض</h3>
+        <div id="patientComplaints"></div>
+      </div>
+    </section>
+
+    <!-- عرض الشكاوى -->
+    <section id="complaintsSection" class="hidden">
+      <div class="panel">
+        <div class="section-title">
+          <h2>متابعة الشكاوى</h2>
+          <button class="secondary" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
+
+        <div id="complaintFilterContainer" class="field hidden">
+          <label>فلترة حسب الدكتور المسؤول</label>
+          <select id="complaintDoctorFilter" onchange="loadComplaints()">
+            <option value="">كل الدكاترة</option>
+          </select>
+        </div>
+
+        <button class="secondary small" onclick="loadComplaints()">تحديث الشكاوى</button>
+        <div id="complaintsContainer"></div>
+      </div>
+    </section>
+
+  </section>
 </main>
 
 <script>
-const API_URL = "https://makady-booking-api.karimsocial606.workers.dev/";
-const GOOGLE_CLIENT_ID = "35630835044-u8lo9g8e4qeokdrae4tjj67p5ifkmj4o.apps.googleusercontent.com";
+  const API_URL = "https://makady-booking-api.karimsocial606.workers.dev/";
+  const GOOGLE_CLIENT_ID = "35630835044-u8lo9g8e4qeokdrae4tjj67p5ifkmj4o.apps.googleusercontent.com";
 
-let idToken = "";
-let currentUser = null;
-let bookingOptions = {branches:[],departments:[],doctors:[]};
-let allAppointments = [];
+  let idToken = "";
+  let currentUser = null;
+  let bookingOptions = {
+    branches: [],
+    departments: [],
+    doctors: []
+  };
+  let selectedPatient = null;
 
-function el(id){
-  return document.getElementById(id);
-}
+  const $ = id => document.getElementById(id);
 
-async function api(action,payload={}){
-  if(!idToken) throw new Error("من فضلك سجل الدخول أولاً");
+  function showMessage(id, message, type = "ok") {
+    const el = $(id);
+    if (!el) return;
 
-  const response = await fetch(API_URL,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-      action:action,
-      idToken:idToken,
-      payload:payload
-    })
-  });
-
-  const result = await response.json();
-
-  if(!response.ok || result.success === false){
-    throw new Error(result.message || "حدث خطأ في الاتصال");
+    el.textContent = message;
+    el.className = "message " + type;
   }
 
-  return result;
-}
+  function clearMessage(id) {
+    const el = $(id);
+    if (!el) return;
 
-window.onload = function(){
-  const waitForGoogle = setInterval(function(){
-    if(window.google && google.accounts && google.accounts.id){
-      clearInterval(waitForGoogle);
+    el.textContent = "";
+    el.className = "message";
+  }
 
-      google.accounts.id.initialize({
-        client_id:GOOGLE_CLIENT_ID,
-        callback:handleGoogleLogin
-      });
+  async function api(action, payload = {}) {
+    if (!idToken) throw new Error("سجل الدخول الأول");
 
-      google.accounts.id.renderButton(el("googleButton"),{
-        theme:"outline",
-        size:"large",
-        text:"signin_with",
-        shape:"rectangular",
-        locale:"ar"
-      });
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: action,
+        idToken: idToken,
+        payload: payload
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(result.message || "حدث خطأ في الاتصال");
     }
-  },300);
-};
 
-async function handleGoogleLogin(response){
-  idToken = response.credential;
-  el("loginMessage").innerText = "جاري التحقق من الحساب...";
+    return result;
+  }
 
-  try{
-    const result = await api("login");
+  // ==========================
+  // تسجيل الدخول
+  // ==========================
 
-    currentUser = result.user;
+  window.onload = function() {
+    const waitForGoogle = setInterval(() => {
+      if (
+        window.google &&
+        google.accounts &&
+        google.accounts.id
+      ) {
+        clearInterval(waitForGoogle);
 
-    el("loginSection").classList.add("hidden");
-    el("appSection").classList.remove("hidden");
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleLogin
+        });
 
-    el("userInfo").innerText =
-      currentUser.name + " | " +
-      currentUser.email + " | " +
-      currentUser.role;
+        google.accounts.id.renderButton(
+          $("googleButton"),
+          {
+            theme: "outline",
+            size: "large",
+            width: 260,
+            text: "signin_with",
+            locale: "ar"
+          }
+        );
+      }
+    }, 300);
+  };
+
+  async function handleGoogleLogin(response) {
+    idToken = response.credential;
+
+    try {
+      const result = await api("login");
+      currentUser = result.user;
+
+      await startApplication();
+
+    } catch (error) {
+      idToken = "";
+      showMessage("loginMessage", error.message, "error");
+    }
+  }
+
+  async function startApplication() {
+    $("loginSection").classList.add("hidden");
+    $("appSection").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+
+    $("welcomeTitle").textContent =
+      "أهلاً " + (currentUser.name || "");
+
+    $("headerUser").textContent =
+      currentUser.name + " - " + currentUser.role;
+
+    $("userInfo").textContent =
+      "الوظيفة: " + currentUser.role +
+      " | الفرع: " + (currentUser.branch || "-") +
+      " | القسم: " + (currentUser.department || "-");
 
     configureRole();
-    await loadBookingOptions();
-    await loadAppointments();
-await loadComplaints();
-  }catch(error){
-    idToken = "";
-    el("loginMessage").innerText = error.message;
-  }
-}
 
-function configureRole(){
-  const role = currentUser.role;
+    try {
+      const result = await api("getBookingOptions");
+      bookingOptions = result;
 
-  if(role === "Doctor"){
-    el("bookingSection").classList.add("hidden");
-  }
+      fillBranches();
+      fillEmployeeOptions();
+      fillComplaintDoctors();
+      fillFollowUpBranches();
 
-  if(role === "Admin"){
-    el("employeeSection").classList.remove("hidden");
-  }
-
-  if(role !== "Admin" && role !== "PatientManager"){
-    el("appointmentStatus").disabled = true;
-  }
-
-  const complaintRoles = [
-    "Admin",
-    "CenterManager",
-    "PatientManager",
-    "Doctor",
-    "FollowUp"
-  ];
-
-  if(complaintRoles.includes(role)){
-    el("complaintsSection").classList.remove("hidden");
-  }
-
-  if(role === "PatientManager"){
-    el("doctorFilterContainer").classList.remove("hidden");
-  }
-}
-function logout(){
-  idToken = "";
-  currentUser = null;
-  allAppointments = [];
-  bookingOptions = {branches:[],departments:[],doctors:[]};
-
-  el("appSection").classList.add("hidden");
-  el("loginSection").classList.remove("hidden");
-  el("loginMessage").innerText = "تم تسجيل الخروج";
-}
-
-async function checkConnection(){
-  el("status").innerText = "جاري الاتصال...";
-  try{
-    const result = await api("getAppInfo");
-    el("status").innerText = "الاتصال ناجح - " + result.appName;
-  }catch(error){
-    el("status").innerText = error.message;
-  }
-}
-
-async function checkDatabase(){
-  el("status").innerText = "جاري فحص الجداول...";
-  try{
-    const result = await api("getDatabaseInfo");
-    const missing = result.sheets.filter(s=>!s.exists).map(s=>s.name);
-
-    el("status").innerText = missing.length
-      ? "الجداول الناقصة: " + missing.join("، ")
-      : "تم الاتصال بكل الجداول بنجاح";
-  }catch(error){
-    el("status").innerText = error.message;
-  }
-}
-
-/* تحميل الفروع والأقسام والدكاترة */
-
-async function loadBookingOptions(){
-  try{
-    const result = await api("getBookingOptions");
-
-    bookingOptions = {
-      branches:result.branches || [],
-      departments:result.departments || [],
-      doctors:result.doctors || []
-    };
-
-    fillBranches();
-if(currentUser && currentUser.role === "PatientManager"){
-  fillComplaintDoctors();
-}
-  }catch(error){
-    el("bookingMessage").innerText =
-      "تعذر تحميل بيانات الاختيار: " + error.message;
-  }
-}
-
-function fillBranches(){
-  const select = el("appointmentBranch");
-  select.innerHTML = '<option value="">اختر الفرع</option>';
-
-  bookingOptions.branches.forEach(branch=>{
-    const option = document.createElement("option");
-    option.value = branch;
-    option.textContent = branch;
-    select.appendChild(option);
-  });
-
-  branchChanged();
-}
-
-function branchChanged(){
-  const branch = el("appointmentBranch").value;
-  const departmentSelect = el("appointmentDepartment");
-  const doctorSelect = el("doctorName");
-
-  departmentSelect.innerHTML = '<option value="">اختر القسم</option>';
-  doctorSelect.innerHTML = '<option value="">اختر الدكتور</option>';
-
-  doctorSelect.disabled = true;
-
-  const departments = bookingOptions.departments.filter(
-    d=>d.branch === branch
-  );
-
-  departments.forEach(department=>{
-    const option = document.createElement("option");
-    option.value = department.name;
-    option.textContent = department.name;
-    departmentSelect.appendChild(option);
-  });
-
-  departmentSelect.disabled = !branch || departments.length === 0;
-}
-
-function departmentChanged(){
-  const branch = el("appointmentBranch").value;
-  const department = el("appointmentDepartment").value;
-  const doctorSelect = el("doctorName");
-
-  doctorSelect.innerHTML = '<option value="">اختر الدكتور</option>';
-
-  const doctors = bookingOptions.doctors.filter(
-    d=>d.branch === branch && d.department === department
-  );
-
-  doctors.forEach(doctor=>{
-    const option = document.createElement("option");
-    option.value = doctor.name;
-    option.textContent = doctor.name;
-    doctorSelect.appendChild(option);
-  });
-
-  doctorSelect.disabled = !department || doctors.length === 0;
-}
-
-/* حفظ الحجز */
-
-async function saveAppointment(){
-  const appointment = {
-    patientName:el("patientName").value.trim(),
-    patientPhone:el("patientPhone").value.trim(),
-    appointmentDate:el("appointmentDate").value,
-    appointmentTime:el("appointmentTime").value,
-    branch:el("appointmentBranch").value,
-    department:el("appointmentDepartment").value,
-    doctorName:el("doctorName").value,
-    status:el("appointmentStatus").value,
-    notes:el("appointmentNotes").value.trim()
-  };
-
-  if(
-    !appointment.patientName ||
-    !appointment.patientPhone ||
-    !appointment.appointmentDate ||
-    !appointment.appointmentTime ||
-    !appointment.branch ||
-    !appointment.department ||
-    !appointment.doctorName
-  ){
-    el("bookingMessage").innerText =
-      "من فضلك أكمل كل بيانات الحجز واختار الفرع والقسم والدكتور";
-    return;
-  }
-
-  el("saveBookingButton").disabled = true;
-  el("bookingMessage").innerText = "جاري حفظ الحجز...";
-
-  try{
-    const result = await api("saveAppointment",{appointment});
-
-    el("bookingMessage").innerText = result.message;
-
-    el("patientName").value = "";
-    el("patientPhone").value = "";
-    el("appointmentDate").value = "";
-    el("appointmentTime").value = "";
-    el("appointmentNotes").value = "";
-
-    el("appointmentBranch").value = "";
-    branchChanged();
-
-    await loadAppointments();
-
-  }catch(error){
-    el("bookingMessage").innerText = error.message;
-  }finally{
-    el("saveBookingButton").disabled = false;
-  }
-}
-
-/* الموظفون */
-
-async function loadEmployees(){
-  el("employeesList").innerText = "جاري تحميل الموظفين...";
-
-  try{
-    const result = await api("getEmployeesList");
-    const list = el("employeesList");
-    list.innerHTML = "";
-
-    if(!result.employees || result.employees.length === 0){
-      list.innerText = "لا يوجد موظفون";
-      return;
-    }
-
-    result.employees.forEach(emp=>{
-      const item = document.createElement("div");
-      item.className = "appointment";
-      item.textContent =
-        emp.name + " | " + emp.email +
-        " | " + emp.role +
-        " | " + (emp.active ? "نشط" : "غير نشط");
-      list.appendChild(item);
-    });
-
-  }catch(error){
-    el("employeesList").innerText = error.message;
-  }
-}
-
-async function saveEmployee(){
-  const employee = {
-    name:el("empName").value.trim(),
-    email:el("empEmail").value.trim(),
-    role:el("empRole").value,
-    branch:el("empBranch").value.trim(),
-    department:el("empDepartment").value.trim()
-  };
-
-  el("employeeMessage").innerText = "جاري الحفظ...";
-
-  try{
-    const result = await api("addEmployee",{employee});
-    el("employeeMessage").innerText = result.message;
-
-    el("empName").value = "";
-    el("empEmail").value = "";
-    el("empRole").value = "";
-    el("empBranch").value = "";
-    el("empDepartment").value = "";
-
-    await loadEmployees();
-
-  }catch(error){
-    el("employeeMessage").innerText = error.message;
-  }
-}
-
-/* عرض المواعيد */
-
-async function loadAppointments(){
-  el("appointmentsList").innerText = "جاري تحميل المواعيد...";
-
-  try{
-    const result = await api("getAppointments");
-    allAppointments = result.appointments || [];
-    renderAppointments();
-
-  }catch(error){
-    el("appointmentsList").innerText = error.message;
-  }
-}
-function fillComplaintDoctors(){
-  const select = el("complaintDoctorFilter");
-  select.innerHTML = '<option value="">كل دكاترة الفرع والقسم</option>';
-
-  const doctors = bookingOptions.doctors.filter(doctor =>
-    doctor.branch === currentUser.branch &&
-    doctor.department === currentUser.department
-  );
-
-  doctors.forEach(doctor => {
-    const option = document.createElement("option");
-    option.value = doctor.name;
-    option.textContent = doctor.name;
-    select.appendChild(option);
-  });
-}
-function formatDateValue(value){
-  if(!value) return "";
-
-  const s = String(value);
-
-  if(/^\d{4}-\d{2}-\d{2}/.test(s)){
-    const parts = s.substring(0,10).split("-");
-    return parts[2] + "/" + parts[1] + "/" + parts[0];
-  }
-
-  return s;
-}
-
-function formatTimeValue(value){
-  if(!value) return "";
-
-  const s = String(value);
-
-  // وقت جاي بصيغة ISO من Google Sheets
-  const isoMatch = s.match(/T(\d{2}):(\d{2})/);
-  if(isoMatch){
-    return isoMatch[1] + ":" + isoMatch[2];
-  }
-
-  // وقت عادي
-  const timeMatch = s.match(/^(\d{1,2}):(\d{2})/);
-  if(timeMatch){
-    return timeMatch[1].padStart(2,"0") + ":" + timeMatch[2];
-  }
-
-  return s;
-}
-
-function formatCreatedAt(value){
-  if(!value) return "غير مسجل";
-
-  const d = new Date(value);
-  if(isNaN(d.getTime())) return String(value);
-
-  return new Intl.DateTimeFormat("en-GB",{
-    timeZone:"Africa/Cairo",
-    day:"2-digit",
-    month:"2-digit",
-    year:"numeric",
-    hour:"2-digit",
-    minute:"2-digit",
-    hour12:true
-  }).format(d);
-}
-
-function renderAppointments(){
-  const list = el("appointmentsList");
-  list.innerHTML = "";
-
-  const filter = el("appointmentFilter").value;
-  const search = el("appointmentSearch").value.trim().toLowerCase();
-
-  const appointments = allAppointments.filter(a=>{
-    const statusMatch = filter === "All" || a.status === filter;
-    const searchMatch =
-      String(a.patientName || "").toLowerCase().includes(search) ||
-      String(a.patientPhone || "").includes(search);
-
-    return statusMatch && searchMatch;
-  });
-
-  if(appointments.length === 0){
-    list.innerText = "لا توجد مواعيد بهذه البيانات";
-    return;
-  }
-
-  appointments.forEach(a=>{
-    const item = document.createElement("div");
-    item.className = "appointment";
-
-    const date = formatDateValue(a.appointmentDate);
-    const time = formatTimeValue(a.appointmentTime);
-
-    const details = document.createElement("div");
-    details.textContent =
-      "المريض: " + (a.patientName || "") +
-      "\nالتليفون: " + (a.patientPhone || "") +
-      "\nالتاريخ: " + date +
-      "\nالوقت: " + time +
-      "\nالدكتور: " + (a.doctorName || "") +
-      "\nالفرع: " + (a.branch || "") +
-      "\nالقسم: " + (a.department || "") +
-      "\nالحالة: " + (a.status || "") +
-      "\nاسم الموظف: " + (a.employeeName || "غير مسجل") +
-      "\nتاريخ التسجيل: " + formatCreatedAt(a.createdAt);
-
-    item.appendChild(details);
-
-    if(["Admin","PatientManager"].includes(currentUser.role)){
-      const statusSelect = document.createElement("select");
-
-      statusSelect.innerHTML =
-        '<option value="NotGiven">لم يتم إعطاء الموعد</option>' +
-        '<option value="Given">تم إعطاء الموعد</option>';
-
-      statusSelect.value =
-        a.status === "Given" ? "Given" : "NotGiven";
-
-      statusSelect.onchange = async function(){
-        const newStatus = statusSelect.value;
-        statusSelect.disabled = true;
-
-        try{
-          const result = await api("updateAppointmentStatus",{
-            appointmentId:a.appointmentId,
-            status:newStatus
-          });
-
-          alert(result.message);
-          await loadAppointments();
-
-        }catch(error){
-          alert(error.message);
-          await loadAppointments();
-        }
-      };
-
-      item.appendChild(statusSelect);
-    }
-
-    list.appendChild(item);
-  });
-}
-  async function loadComplaints(){
-  const list = el("complaintsList");
-  const message = el("complaintsMessage");
-
-  list.innerHTML = "";
-  message.innerText = "جاري تحميل الشكاوى...";
-
-  try{
-    const doctorName =
-      currentUser.role === "PatientManager"
-        ? el("complaintDoctorFilter").value
-        : "";
-
-    const result = await api("getComplaints", {
-      doctorName: doctorName
-    });
-
-    const complaints = result.complaints || [];
-
-    message.innerText = "عدد الشكاوى: " + complaints.length;
-
-    if(complaints.length === 0){
-      list.innerText = "لا توجد شكاوى مسجلة";
-      return;
-    }
-
-    complaints.forEach(complaint => {
-      const item = document.createElement("div");
-      item.className = "appointment";
-
-      const details = document.createElement("div");
-      details.style.whiteSpace = "pre-line";
-      details.textContent =
-        "نوع الشكوى: " + (complaint.complaintType || "") +
-        "\nتفاصيل الشكوى: " + (complaint.complaintDetails || "") +
-        "\nالدكتور المسؤول: " + (complaint.responsibleDoctor || "") +
-        "\nحالة الشكوى: " + (complaint.complaintStatus || "") +
-        "\nمسجل الشكوى: " + (complaint.createdBy || "") +
-        "\nملاحظات الحل: " + (complaint.resolutionNotes || "");
-
-      item.appendChild(details);
-
-      if(complaint.canEdit === true){
-        const statusLabel = document.createElement("label");
-        statusLabel.textContent = "تغيير حالة الشكوى";
-
-        const status = document.createElement("select");
-        status.innerHTML = `
-          <option value="Open">مفتوحة</option>
-          <option value="In Progress">قيد الحل</option>
-          <option value="Resolved">تم الحل</option>
-        `;
-        status.value = complaint.complaintStatus || "Open";
-
-        const notesLabel = document.createElement("label");
-        notesLabel.textContent = "ملاحظات الحل";
-
-        const notes = document.createElement("textarea");
-        notes.value = complaint.resolutionNotes || "";
-        notes.placeholder = "اكتب ملاحظات الحل هنا";
-
-        const saveButton = document.createElement("button");
-        saveButton.textContent = "حفظ التعديل";
-
-        saveButton.onclick = async function(){
-          saveButton.disabled = true;
-          saveButton.textContent = "جاري الحفظ...";
-
-          try{
-            await api("updateComplaintStatus", {
-              complaintId: complaint.complaintId,
-              complaintStatus: status.value,
-              resolutionNotes: notes.value.trim()
-            });
-
-            await loadComplaints();
-
-          }catch(error){
-            alert("تعذر تحديث الشكوى: " + error.message);
-            saveButton.disabled = false;
-            saveButton.textContent = "حفظ التعديل";
-          }
-        };
-
-        item.appendChild(statusLabel);
-        item.appendChild(status);
-        item.appendChild(notesLabel);
-        item.appendChild(notes);
-        item.appendChild(saveButton);
+      if (currentUser.bookingAccess) {
+        await loadAppointments();
       }
 
-      list.appendChild(item);
+      if (canSeeComplaints()) {
+        await loadComplaints();
+      }
+
+    } catch (error) {
+      showMessage("generalMessage", error.message, "error");
+    }
+
+    goHome();
+  }
+
+  function logout() {
+    idToken = "";
+    currentUser = null;
+    selectedPatient = null;
+
+    $("appSection").classList.add("hidden");
+    $("loginSection").classList.remove("hidden");
+    $("logoutBtn").classList.add("hidden");
+    $("headerUser").textContent = "";
+
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
+  }
+
+  // ==========================
+  // الصلاحيات والتنقل
+  // ==========================
+
+  function canSeeComplaints() {
+    return currentUser &&
+      currentUser.followUpAccess &&
+      ["Admin", "CenterManager", "PatientManager", "Doctor", "FollowUp"]
+        .includes(currentUser.role);
+  }
+
+  function configureRole() {
+    $("bookingTile").classList.toggle(
+      "hidden",
+      !currentUser.bookingAccess
+    );
+
+    $("followUpTile").classList.toggle(
+      "hidden",
+      !(
+        currentUser.followUpAccess &&
+        ["Admin", "PatientManager", "FollowUp"].includes(currentUser.role)
+      )
+    );
+
+    $("employeesTile").classList.toggle(
+      "hidden",
+      currentUser.role !== "Admin"
+    );
+
+    $("complaintsTile").classList.toggle(
+      "hidden",
+      !canSeeComplaints()
+    );
+
+    $("complaintFilterContainer").classList.toggle(
+      "hidden",
+      currentUser.role !== "PatientManager"
+    );
+
+    if (
+      currentUser.role === "PatientManager" &&
+      currentUser.followUpAccess
+    ) {
+      $("followUpBranch").value = currentUser.branch || "";
+      $("followUpBranch").disabled = true;
+      updateFollowUpDoctors();
+    }
+
+    if (currentUser.role === "Admin") {
+      $("employeeRole").value = "Employee";
+      updateEmployeeFields();
+    }
+  }
+
+  function showSection(sectionId) {
+    const sections = [
+      "homeSection",
+      "bookingSection",
+      "employeesSection",
+      "followUpSection",
+      "complaintsSection"
+    ];
+
+    sections.forEach(id => $(id).classList.add("hidden"));
+    $(sectionId).classList.remove("hidden");
+
+    if (sectionId === "bookingSection") loadAppointments();
+    if (sectionId === "complaintsSection") loadComplaints();
+  }
+
+  function goHome() {
+    showSection("homeSection");
+  }
+
+  // ==========================
+  // اختبار الاتصال
+  // ==========================
+
+  async function testConnection() {
+    try {
+      await api("getAppInfo");
+      showMessage("generalMessage", "الاتصال بالنظام يعمل بنجاح");
+    } catch (error) {
+      showMessage("generalMessage", error.message, "error");
+    }
+  }
+
+  async function testDatabase() {
+    try {
+      const result = await api("getDatabaseInfo");
+
+      const missing = result.sheets
+        .filter(item => !item.exists)
+        .map(item => item.name);
+
+      if (missing.length) {
+        showMessage(
+          "generalMessage",
+          "فيه جداول ناقصة: " + missing.join(" - "),
+          "error"
+        );
+      } else {
+        showMessage("generalMessage", "قاعدة البيانات متصلة وكل الجداول موجودة");
+      }
+
+    } catch (error) {
+      showMessage("generalMessage", error.message, "error");
+    }
+  }
+
+  // ==========================
+  // الفروع والأقسام والدكاترة
+  // ==========================
+
+  function fillSelect(id, values, firstText = "اختر") {
+    const select = $(id);
+    if (!select) return;
+
+    select.innerHTML = "";
+
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = firstText;
+    select.appendChild(first);
+
+    values.forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      select.appendChild(option);
+    });
+  }
+
+  function fillBranches() {
+    fillSelect("appointmentBranch", bookingOptions.branches);
+  }
+
+  function updateAppointmentDepartments() {
+    const branch = $("appointmentBranch").value;
+
+    const departments = bookingOptions.departments
+      .filter(item => item.branch === branch)
+      .map(item => item.name);
+
+    fillSelect("appointmentDepartment", [...new Set(departments)]);
+    fillSelect("appointmentDoctor", []);
+  }
+
+  function updateAppointmentDoctors() {
+    const branch = $("appointmentBranch").value;
+    const department = $("appointmentDepartment").value;
+
+    const doctors = bookingOptions.doctors
+      .filter(item =>
+        item.branch === branch &&
+        item.department === department
+      )
+      .map(item => item.name);
+
+    fillSelect("appointmentDoctor", [...new Set(doctors)]);
+  }
+
+  function fillEmployeeOptions() {
+    fillSelect("employeeBranch", bookingOptions.branches);
+
+    $("employeeDepartment").innerHTML =
+      '<option value="">اختر القسم</option>';
+
+    $("employeeBranch").onchange = function() {
+      const branch = this.value;
+
+      const departments = bookingOptions.departments
+        .filter(item => item.branch === branch)
+        .map(item => item.name);
+
+      fillSelect(
+        "employeeDepartment",
+        [...new Set(departments)]
+      );
+    };
+  }
+
+  function fillFollowUpBranches() {
+    fillSelect("followUpBranch", bookingOptions.branches);
+
+    if (currentUser.role === "PatientManager") {
+      $("followUpBranch").value = currentUser.branch || "";
+    }
+
+    updateFollowUpDoctors();
+  }
+
+  function updateFollowUpDoctors() {
+    const branch = $("followUpBranch").value;
+
+    let doctors = bookingOptions.doctors.filter(item =>
+      item.branch === branch
+    );
+
+    if (currentUser.role === "PatientManager") {
+      doctors = doctors.filter(item =>
+        item.branch === currentUser.branch &&
+        item.department === currentUser.department
+      );
+    }
+
+    fillSelect(
+      "followUpDoctor",
+      [...new Set(doctors.map(item => item.name))]
+    );
+  }
+
+  function fillComplaintDoctors() {
+    const doctors = bookingOptions.doctors.map(item => item.name);
+
+    fillSelect(
+      "complaintResponsibleDoctor",
+      [...new Set(doctors)]
+    );
+
+    const filter = $("complaintDoctorFilter");
+
+    if (filter) {
+      let visibleDoctors = bookingOptions.doctors;
+
+      if (currentUser.role === "PatientManager") {
+        visibleDoctors = visibleDoctors.filter(item =>
+          item.branch === currentUser.branch &&
+          item.department === currentUser.department
+        );
+      }
+
+      fillSelect(
+        "complaintDoctorFilter",
+        [...new Set(visibleDoctors.map(item => item.name))],
+        "كل دكاترتي"
+      );
+    }
+  }
+
+  // ==========================
+  // المواعيد
+  // ==========================
+
+  async function saveAppointment() {
+    clearMessage("appointmentMessage");
+
+    const appointment = {
+      patientName: $("appointmentPatientName").value.trim(),
+      patientPhone: $("appointmentPatientPhone").value.trim(),
+      appointmentDate: $("appointmentDate").value,
+      appointmentTime: $("appointmentTime").value,
+      branch: $("appointmentBranch").value,
+      department: $("appointmentDepartment").value,
+      doctorName: $("appointmentDoctor").value,
+      status: $("appointmentStatus").value,
+      notes: $("appointmentNotes").value.trim()
+    };
+
+    try {
+      await api("saveAppointment", { appointment });
+
+      showMessage("appointmentMessage", "تم حفظ الموعد بنجاح");
+
+      [
+        "appointmentPatientName",
+        "appointmentPatientPhone",
+        "appointmentDate",
+        "appointmentTime",
+        "appointmentNotes"
+      ].forEach(id => $(id).value = "");
+
+      await loadAppointments();
+
+    } catch (error) {
+      showMessage("appointmentMessage", error.message, "error");
+    }
+  }
+
+  async function loadAppointments() {
+    if (!currentUser.bookingAccess) return;
+
+    try {
+      const result = await api("getAppointments");
+      renderAppointments(result.appointments || []);
+    } catch (error) {
+      $("appointmentsContainer").textContent = error.message;
+    }
+  }
+
+  function renderAppointments(appointments) {
+    if (!appointments.length) {
+      $("appointmentsContainer").innerHTML =
+        '<p class="muted">لا توجد مواعيد مسجلة.</p>';
+      return;
+    }
+
+    let html = `
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المريض</th>
+            <th>التليفون</th>
+            <th>التاريخ</th>
+            <th>الوقت</th>
+            <th>الدكتور</th>
+            <th>الفرع</th>
+            <th>القسم</th>
+            <th>الحالة</th>
+            <th>الإجراء</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    appointments.forEach(item => {
+      const statusText =
+        item.status === "Given" ? "تم الحضور" : "لم يحضر";
+
+      const canUpdate =
+        ["Admin", "PatientManager"].includes(currentUser.role);
+
+      html += `
+        <tr>
+          <td>${escapeHTML(item.patientName)}</td>
+          <td>${escapeHTML(item.patientPhone)}</td>
+          <td>${escapeHTML(item.appointmentDate)}</td>
+          <td>${escapeHTML(item.appointmentTime)}</td>
+          <td>${escapeHTML(item.doctorName)}</td>
+          <td>${escapeHTML(item.branch)}</td>
+          <td>${escapeHTML(item.department)}</td>
+          <td>${statusText}</td>
+          <td>
+            ${
+              canUpdate
+                ? `<button class="small" onclick="toggleAppointmentStatus('${escapeJS(item.appointmentId)}','${item.status === "Given" ? "NotGiven" : "Given"}')">تغيير الحالة</button>`
+                : "-"
+            }
+          </td>
+        </tr>
+      `;
     });
 
-  }catch(error){
-    message.innerText = "تعذر تحميل الشكاوى: " + error.message;
+    html += "</tbody></table></div>";
+    $("appointmentsContainer").innerHTML = html;
   }
-}
+
+  async function toggleAppointmentStatus(appointmentId, status) {
+    try {
+      await api("updateAppointmentStatus", {
+        appointmentId: appointmentId,
+        status: status
+      });
+
+      await loadAppointments();
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  // ==========================
+  // الموظفون
+  // ==========================
+
+  function updateEmployeeFields() {
+    const role = $("employeeRole").value;
+    const isAdmin = role === "Admin";
+
+    $("employeeBookingAccess").checked = isAdmin || role === "Employee";
+    $("employeeFollowUpAccess").checked =
+      ["PatientManager", "FollowUp", "CenterManager"].includes(role);
+
+    $("employeeBookingAccess").disabled = isAdmin;
+    $("employeeFollowUpAccess").disabled = isAdmin;
+  }
+
+  async function addEmployee() {
+    clearMessage("employeeMessage");
+
+    const employee = {
+      name: $("employeeName").value.trim(),
+      email: $("employeeEmail").value.trim(),
+      role: $("employeeRole").value,
+      branch: $("employeeBranch").value,
+      department: $("employeeDepartment").value,
+      bookingAccess: $("employeeBookingAccess").checked,
+      followUpAccess: $("employeeFollowUpAccess").checked
+    };
+
+    if (!employee.name || !employee.email) {
+      showMessage("employeeMessage", "اكتب اسم الموظف والإيميل", "error");
+      return;
+    }
+
+    try {
+      await api("addEmployee", { employee });
+
+      showMessage("employeeMessage", "تمت إضافة الموظف بنجاح");
+
+      $("employeeName").value = "";
+      $("employeeEmail").value = "";
+
+      await loadEmployees();
+
+    } catch (error) {
+      showMessage("employeeMessage", error.message, "error");
+    }
+  }
+
+  async function loadEmployees() {
+    if (currentUser.role !== "Admin") return;
+
+    try {
+      const result = await api("getEmployeesList");
+      renderEmployees(result.employees || []);
+    } catch (error) {
+      $("employeesContainer").textContent = error.message;
+    }
+  }
+
+  function renderEmployees(employees) {
+    if (!employees.length) {
+      $("employeesContainer").innerHTML =
+        '<p class="muted">لا يوجد موظفون.</p>';
+      return;
+    }
+
+    let html = `
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>الإيميل</th>
+            <th>الوظيفة</th>
+            <th>الفرع</th>
+            <th>القسم</th>
+            <th>الحجز</th>
+            <th>المتابعة</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    employees.forEach(employee => {
+      html += `
+        <tr>
+          <td>${escapeHTML(employee.name)}</td>
+          <td>${escapeHTML(employee.email)}</td>
+          <td>${escapeHTML(employee.role)}</td>
+          <td>${escapeHTML(employee.branch || "-")}</td>
+          <td>${escapeHTML(employee.department || "-")}</td>
+          <td>${employee.bookingAccess ? "مسموح" : "غير مسموح"}</td>
+          <td>${employee.followUpAccess ? "مسموح" : "غير مسموح"}</td>
+        </tr>
+      `;
+    });
+
+    html += "</tbody></table></div>";
+    $("employeesContainer").innerHTML = html;
+  }
+
+  // ==========================
+  // المرضى
+  // ==========================
+
+  async function searchPatients() {
+    clearMessage("patientSearchMessage");
+    $("patientSearchResults").innerHTML = "";
+
+    const query = $("patientSearchQuery").value.trim();
+
+    if (!query) {
+      showMessage("patientSearchMessage", "اكتب بيانات للبحث", "error");
+      return;
+    }
+
+    try {
+      const result = await api("searchPatient", { query });
+      const patients = result.patients || [];
+
+      if (!patients.length) {
+        showMessage("patientSearchMessage", "لم يتم العثور على مريض");
+        return;
+      }
+
+      $("patientSearchResults").innerHTML = patients.map(patient => `
+        <div class="patient-result">
+          <div>
+            <strong>${escapeHTML(patient.patientName)}</strong>
+            <div class="muted">
+              الكود: ${escapeHTML(patient.patientCode || "-")}
+              | التليفون: ${escapeHTML(patient.patientPhone)}
+            </div>
+          </div>
+          <button class="small" onclick="selectPatient('${escapeJS(patient.patientId)}')">
+            فتح الملف
+          </button>
+        </div>
+      `).join("");
+
+    } catch (error) {
+      showMessage("patientSearchMessage", error.message, "error");
+    }
+  }
+
+  async function createNewPatient() {
+    clearMessage("newPatientMessage");
+
+    const patientName = $("newPatientName").value.trim();
+    const patientPhone = $("newPatientPhone").value.trim();
+    const patientCode = $("newPatientCode").value.trim();
+
+    if (!patientName || !patientPhone) {
+      showMessage("newPatientMessage", "اسم المريض ورقم التليفون مطلوبان", "error");
+      return;
+    }
+
+    try {
+      const result = await api("createPatient", {
+        patientName,
+        patientPhone,
+        patientCode
+      });
+
+      showMessage("newPatientMessage", "تم تسجيل المريض بنجاح");
+
+      $("newPatientName").value = "";
+      $("newPatientPhone").value = "";
+      $("newPatientCode").value = "";
+
+      await selectPatient(result.patient.patientId);
+
+    } catch (error) {
+      showMessage("newPatientMessage", error.message, "error");
+    }
+  }
+
+  async function selectPatient(patientId) {
+    try {
+      const result = await api("getPatientProfile", { patientId });
+
+      selectedPatient = result.patient;
+
+      $("selectedPatientPanel").classList.remove("hidden");
+
+      $("selectedPatientInfo").innerHTML = `
+        <p><strong>الاسم:</strong> ${escapeHTML(selectedPatient.patientName)}</p>
+        <p><strong>الكود:</strong> ${escapeHTML(selectedPatient.patientCode || "-")}</p>
+        <p><strong>التليفون:</strong> ${escapeHTML(selectedPatient.patientPhone)}</p>
+      `;
+
+      renderPatientFollowUps(result.followUps || []);
+      renderPatientComplaints(result.complaints || []);
+
+      fillPatientFollowUpOptions(result.followUps || []);
+
+      $("selectedPatientPanel").scrollIntoView({
+        behavior: "smooth"
+      });
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  function clearSelectedPatient() {
+    selectedPatient = null;
+    $("selectedPatientPanel").classList.add("hidden");
+  }
+
+  function fillPatientFollowUpOptions(followUps) {
+    const select = $("complaintFollowUp");
+    select.innerHTML = '<option value="">اختر متابعة</option>';
+
+    followUps.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.followUpId;
+
+      const date = item.followUpDate
+        ? new Date(item.followUpDate).toLocaleDateString("ar-EG")
+        : "متابعة";
+
+      option.textContent =
+        date + " - " + item.doctorName + " - " + item.branch;
+
+      select.appendChild(option);
+    });
+  }
+
+  function renderPatientFollowUps(followUps) {
+    if (!followUps.length) {
+      $("patientFollowUps").innerHTML =
+        '<p class="muted">لا توجد متابعات مسجلة لهذا المريض.</p>';
+      return;
+    }
+
+    $("patientFollowUps").innerHTML = followUps.map(item => `
+      <div class="card">
+        <strong>${escapeHTML(item.doctorName)}</strong>
+        <p class="muted">${escapeHTML(item.branch)}</p>
+        <p>النظافة: ${escapeHTML(item.cleanlinessRating)} / 5</p>
+        <p>الاستقبال: ${escapeHTML(item.receptionRating)} / 5</p>
+        <p>الانتظار: ${escapeHTML(item.waitingRating)} / 5</p>
+        <p>الموظفين: ${escapeHTML(item.staffRating)} / 5</p>
+        <p>الدكتور: ${escapeHTML(item.doctorRating)} / 5</p>
+        <p>التقييم العام: ${escapeHTML(item.overallRating)} / 5</p>
+        <p>${escapeHTML(item.notes || "")}</p>
+      </div>
+    `).join("");
+  }
+
+  function renderPatientComplaints(complaints) {
+    if (!complaints.length) {
+      $("patientComplaints").innerHTML =
+        '<p class="muted">لا توجد شكاوى مسجلة لهذا المريض.</p>';
+      return;
+    }
+
+    $("patientComplaints").innerHTML = complaints.map(item => `
+      <div class="card">
+        <strong>${escapeHTML(item.complaintType)}</strong>
+        <p>الدكتور المسؤول: ${escapeHTML(item.responsibleDoctor)}</p>
+        <p>${escapeHTML(item.complaintDetails)}</p>
+        <p>الحالة: ${escapeHTML(item.complaintStatus)}</p>
+      </div>
+    `).join("");
+  }
+
+  // ==========================
+  // حفظ متابعة جديدة
+  // ==========================
+
+  async function saveNewFollowUp() {
+    clearMessage("followUpMessage");
+
+    if (!selectedPatient) {
+      showMessage("followUpMessage", "اختار المريض الأول", "error");
+      return;
+    }
+
+    const payload = {
+      patientId: selectedPatient.patientId,
+      branch: $("followUpBranch").value,
+      doctorName: $("followUpDoctor").value,
+      cleanlinessRating: $("ratingCleanliness").value,
+      receptionRating: $("ratingReception").value,
+      waitingRating: $("ratingWaiting").value,
+      staffRating: $("ratingStaff").value,
+      doctorRating: $("ratingDoctor").value,
+      overallRating: $("ratingOverall").value,
+      notes: $("followUpNotes").value.trim()
+    };
+
+    try {
+      await api("saveFollowUp", payload);
+
+      showMessage("followUpMessage", "تم تسجيل المتابعة بنجاح");
+
+      [
+        "ratingCleanliness",
+        "ratingReception",
+        "ratingWaiting",
+        "ratingStaff",
+        "ratingDoctor",
+        "ratingOverall"
+      ].forEach(id => $(id).value = "");
+
+      $("followUpNotes").value = "";
+
+      await selectPatient(selectedPatient.patientId);
+
+    } catch (error) {
+      showMessage("followUpMessage", error.message, "error");
+    }
+  }
+
+  // ==========================
+  // تسجيل شكوى
+  // ==========================
+
+  async function saveNewComplaint() {
+    clearMessage("newComplaintMessage");
+
+    if (!selectedPatient) {
+      showMessage("newComplaintMessage", "اختار المريض الأول", "error");
+      return;
+    }
+
+    const payload = {
+      patientId: selectedPatient.patientId,
+      followUpId: $("complaintFollowUp").value,
+      complaintType: $("complaintType").value,
+      complaintDetails: $("complaintDetails").value.trim(),
+      responsibleDoctor: $("complaintResponsibleDoctor").value
+    };
+
+    if (
+      !payload.followUpId ||
+      !payload.complaintType ||
+      !payload.complaintDetails ||
+      !payload.responsibleDoctor
+    ) {
+      showMessage("newComplaintMessage", "اكمل بيانات الشكوى كلها", "error");
+      return;
+    }
+
+    try {
+      await api("saveComplaint", payload);
+
+      showMessage("newComplaintMessage", "تم تسجيل الشكوى بنجاح");
+
+      $("complaintType").value = "";
+      $("complaintDetails").value = "";
+      $("complaintResponsibleDoctor").value = "";
+
+      await selectPatient(selectedPatient.patientId);
+
+    } catch (error) {
+      showMessage("newComplaintMessage", error.message, "error");
+    }
+  }
+
+  // ==========================
+  // قائمة الشكاوى وتعديلها
+  // ==========================
+
+  async function loadComplaints() {
+    if (!canSeeComplaints()) return;
+
+    try {
+      const doctorName =
+        currentUser.role === "PatientManager"
+          ? $("complaintDoctorFilter").value
+          : "";
+
+      const result = await api("getComplaints", { doctorName });
+
+      renderComplaints(result.complaints || []);
+
+    } catch (error) {
+      $("complaintsContainer").textContent = error.message;
+    }
+  }
+
+  function renderComplaints(complaints) {
+    if (!complaints.length) {
+      $("complaintsContainer").innerHTML =
+        '<p class="muted">لا توجد شكاوى للعرض.</p>';
+      return;
+    }
+
+    let html = "";
+
+    complaints.forEach(item => {
+      const statusClass =
+        item.complaintStatus === "Resolved"
+          ? "resolved"
+          : item.complaintStatus === "In Progress"
+            ? "progress"
+            : "open";
+
+      const statusText =
+        item.complaintStatus === "Resolved"
+          ? "تم الحل"
+          : item.complaintStatus === "In Progress"
+            ? "جاري العمل"
+            : "مفتوحة";
+
+      html += `
+        <div class="card">
+          <div class="section-title">
+            <strong>${escapeHTML(item.complaintType)}</strong>
+            <span class="status ${statusClass}">${statusText}</span>
+          </div>
+
+          <p><strong>الدكتور المسؤول:</strong> ${escapeHTML(item.responsibleDoctor)}</p>
+          <p><strong>تفاصيل الشكوى:</strong> ${escapeHTML(item.complaintDetails)}</p>
+          <p><strong>المريض:</strong> ${escapeHTML(item.patientId)}</p>
+          <p><strong>مسجل الشكوى:</strong> ${escapeHTML(item.createdBy || "-")}</p>
+
+          ${
+            item.canEdit
+              ? `
+                <hr class="divider">
+                <h3>تحديث الشكوى</h3>
+
+                <div class="form-grid">
+                  <div class="field">
+                    <label>حالة الشكوى</label>
+                    <select id="status_${escapeHTML(item.complaintId)}">
+                      <option value="Open" ${item.complaintStatus === "Open" ? "selected" : ""}>مفتوحة</option>
+                      <option value="In Progress" ${item.complaintStatus === "In Progress" ? "selected" : ""}>جاري العمل</option>
+                      <option value="Resolved" ${item.complaintStatus === "Resolved" ? "selected" : ""}>تم الحل</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label>ملاحظات الحل</label>
+                    <textarea id="notes_${escapeHTML(item.complaintId)}">${escapeHTML(item.resolutionNotes || "")}</textarea>
+                  </div>
+                </div>
+
+                <button class="success small" onclick="updateComplaint('${escapeJS(item.complaintId)}')">
+                  حفظ التعديل
+                </button>
+              `
+              : '<p class="muted">عرض فقط - لا توجد صلاحية لتعديل هذه الشكوى.</p>'
+          }
+        </div>
+      `;
+    });
+
+    $("complaintsContainer").innerHTML = html;
+  }
+
+  async function updateComplaint(complaintId) {
+    const status = $("status_" + complaintId).value;
+    const resolutionNotes = $("notes_" + complaintId).value.trim();
+
+    try {
+      await api("updateComplaintStatus", {
+        complaintId,
+        complaintStatus: status,
+        resolutionNotes
+      });
+
+      alert("تم تحديث الشكوى بنجاح");
+      await loadComplaints();
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  // ==========================
+  // حماية عرض النصوص
+  // ==========================
+
+  function escapeHTML(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function escapeJS(value) {
+    return String(value == null ? "" : value)
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r");
+  }
 </script>
 
 </body>
