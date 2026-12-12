@@ -1196,8 +1196,10 @@
     `;
 
     appointments.forEach(item => {
-      const statusText =
-        item.status === "Given" ? "تم الحضور" : "لم يحضر";
+     const statusText =
+  item.status === "Given"
+    ? "تم إعطاء الموعد"
+    : "لم يتم إعطاء الموعد";
 
       const canUpdate =
         ["Admin", "PatientManager"].includes(currentUser.role);
