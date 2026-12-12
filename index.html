@@ -1672,7 +1672,8 @@
 
           <p><strong>الدكتور المسؤول:</strong> ${escapeHTML(item.responsibleDoctor)}</p>
           <p><strong>تفاصيل الشكوى:</strong> ${escapeHTML(item.complaintDetails)}</p>
-          <p><strong>المريض:</strong> ${escapeHTML(item.patientId)}</p>
+         <p><strong>المريض:</strong> ${escapeHTML(item.patientName || "-")}</p>
+<p><strong>رقم التليفون:</strong> ${escapeHTML(item.patientPhone || "-")}</p>
           <p><strong>مسجل الشكوى:</strong> ${escapeHTML(item.createdBy || "-")}</p>
 
           ${
