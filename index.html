@@ -473,6 +473,56 @@ async function loadAppointments(){
   }
 }
 
+function formatDateValue(value){
+  if(!value) return "";
+
+  const s = String(value);
+
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)){
+    const parts = s.substring(0,10).split("-");
+    return parts[2] + "/" + parts[1] + "/" + parts[0];
+  }
+
+  return s;
+}
+
+function formatTimeValue(value){
+  if(!value) return "";
+
+  const s = String(value);
+
+  // وقت جاي بصيغة ISO من Google Sheets
+  const isoMatch = s.match(/T(\d{2}):(\d{2})/);
+  if(isoMatch){
+    return isoMatch[1] + ":" + isoMatch[2];
+  }
+
+  // وقت عادي
+  const timeMatch = s.match(/^(\d{1,2}):(\d{2})/);
+  if(timeMatch){
+    return timeMatch[1].padStart(2,"0") + ":" + timeMatch[2];
+  }
+
+  return s;
+}
+
+function formatCreatedAt(value){
+  if(!value) return "غير مسجل";
+
+  const d = new Date(value);
+  if(isNaN(d.getTime())) return String(value);
+
+  return new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Africa/Cairo",
+    day:"2-digit",
+    month:"2-digit",
+    year:"numeric",
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:true
+  }).format(d);
+}
+
 function renderAppointments(){
   const list = el("appointmentsList");
   list.innerHTML = "";
@@ -498,11 +548,8 @@ function renderAppointments(){
     const item = document.createElement("div");
     item.className = "appointment";
 
-    const date = a.appointmentDate
-      ? String(a.appointmentDate).substring(0,10)
-      : "";
-
-    const time = a.appointmentTime || "";
+    const date = formatDateValue(a.appointmentDate);
+    const time = formatTimeValue(a.appointmentTime);
 
     const details = document.createElement("div");
     details.textContent =
@@ -515,7 +562,7 @@ function renderAppointments(){
       "\nالقسم: " + (a.department || "") +
       "\nالحالة: " + (a.status || "") +
       "\nاسم الموظف: " + (a.employeeName || "غير مسجل") +
-      "\nتاريخ التسجيل: " + (a.createdAt || "غير مسجل");
+      "\nتاريخ التسجيل: " + formatCreatedAt(a.createdAt);
 
     item.appendChild(details);
 
