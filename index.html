@@ -1796,7 +1796,7 @@ async function uploadComplaintAttachment(complaintId, file) {
           : "";
 
       const result = await api("getComplaints", { doctorName });
-
+console.log("COMPLAINTS DATA:", result.complaints);
       renderComplaints(result.complaints || []);
 
     } catch (error) {
