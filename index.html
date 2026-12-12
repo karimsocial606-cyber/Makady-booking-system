@@ -1677,45 +1677,35 @@ async function uploadComplaintAttachment(complaintId, file) {
       fileSize: file.size
     });
 
-    if (!session.sessionUrl) {
-      throw new Error("لم يصل رابط جلسة الرفع");
+    if (!session.uploadId) {
+      throw new Error("لم يصل رقم جلسة الرفع");
     }
 
-    stage = "إرسال الملف إلى Google Drive";
+    stage = "إرسال الملف إلى Cloudflare";
 
-    let response;
-
-    try {
-      response = await fetch(session.sessionUrl, {
-        method: "PUT",
-        headers: {
-          "Content-Type": file.type
-        },
-        body: file
-      });
-    } catch (error) {
-      throw new Error("تعذر الاتصال بـ Google Drive: " + error.message);
-    }
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        "استجابة Google Drive رقم " +
-        response.status + ": " + errorText
-      );
-    }
+    const response = await fetch(API_URL + "/upload", {
+      method: "POST",
+      headers: {
+        "Content-Type": file.type,
+        "X-Id-Token": idToken,
+        "X-Upload-Id": session.uploadId
+      },
+      body: file
+    });
 
     const uploadedFile = await response.json();
 
-    if (!uploadedFile.id) {
-      throw new Error("Google Drive لم يرجع رقم الملف");
+    if (!response.ok || !uploadedFile.success || !uploadedFile.fileId) {
+      throw new Error(
+        uploadedFile.message || "فشل رفع الملف"
+      );
     }
 
     stage = "ربط الملف بالشكوى";
 
     await api("attachComplaintFile", {
       complaintId: complaintId,
-      fileId: uploadedFile.id
+      fileId: uploadedFile.fileId
     });
 
   } catch (error) {
