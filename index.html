@@ -1682,9 +1682,12 @@ async function uploadComplaintAttachment(complaintId, file) {
     body: file
   });
 
-  if (!response.ok) {
-    throw new Error("فشل رفع الملف إلى Google Drive");
-  }
+ if (!response.ok) {
+  const errorText = await response.text();
+  throw new Error(
+    "خطأ Google Drive (" + response.status + "): " + errorText
+  );
+}
 
   const uploadedFile = await response.json();
 
