@@ -1804,77 +1804,150 @@ async function uploadComplaintAttachment(complaintId, file) {
     }
   }
 
-  function renderComplaints(complaints) {
-    if (!complaints.length) {
-      $("complaintsContainer").innerHTML =
-        '<p class="muted">لا توجد شكاوى للعرض.</p>';
-      return;
-    }
+ function renderComplaints(complaints) {
+  if (!complaints.length) {
+    $("complaintsContainer").innerHTML =
+      '<p class="muted">لا توجد شكاوى للعرض.</p>';
+    return;
+  }
 
-    let html = "";
+  let html = "";
 
-    complaints.forEach(item => {
-      const statusClass =
-        item.complaintStatus === "Resolved"
-          ? "resolved"
-          : item.complaintStatus === "In Progress"
-            ? "progress"
-            : "open";
+  complaints.forEach(item => {
+    const statusClass =
+      item.complaintStatus === "Resolved"
+        ? "resolved"
+        : item.complaintStatus === "In Progress"
+          ? "progress"
+          : "open";
 
-      const statusText =
-        item.complaintStatus === "Resolved"
-          ? "تم الحل"
-          : item.complaintStatus === "In Progress"
-            ? "جاري العمل"
-            : "مفتوحة";
+    const statusText =
+      item.complaintStatus === "Resolved"
+        ? "تم الحل"
+        : item.complaintStatus === "In Progress"
+          ? "جاري العمل"
+          : "مفتوحة";
 
-      html += `
-        <div class="card">
-          <div class="section-title">
-            <strong>${escapeHTML(item.complaintType)}</strong>
-            <span class="status ${statusClass}">${statusText}</span>
-          </div>
+    const complaintKey = escapeJS(item.complaintId);
 
-          <p><strong>الدكتور المسؤول:</strong> ${escapeHTML(item.responsibleDoctor)}</p>
-          <p><strong>تفاصيل الشكوى:</strong> ${escapeHTML(item.complaintDetails)}</p>
-         <p><strong>المريض:</strong> ${escapeHTML(item.patientName || "-")}</p>
-<p><strong>رقم التليفون:</strong> ${escapeHTML(item.patientPhone || "-")}</p>
-          <p><strong>مسجل الشكوى:</strong> ${escapeHTML(item.createdBy || "-")}</p>
+    const imageId = item.imageURL || "";
+    const videoId = item.videoURL || "";
 
-          ${
-            item.canEdit
-              ? `
-                <hr class="divider">
-                <h3>تحديث الشكوى</h3>
+    const imageContainerId =
+      "complaint_image_" + String(item.complaintId);
 
-                <div class="form-grid">
-                  <div class="field">
-                    <label>حالة الشكوى</label>
-                    <select id="status_${escapeHTML(item.complaintId)}">
-                      <option value="Open" ${item.complaintStatus === "Open" ? "selected" : ""}>مفتوحة</option>
-                      <option value="In Progress" ${item.complaintStatus === "In Progress" ? "selected" : ""}>جاري العمل</option>
-                      <option value="Resolved" ${item.complaintStatus === "Resolved" ? "selected" : ""}>تم الحل</option>
-                    </select>
-                  </div>
+    const videoContainerId =
+      "complaint_video_" + String(item.complaintId);
 
-                  <div class="field">
-                    <label>ملاحظات الحل</label>
-                    <textarea id="notes_${escapeHTML(item.complaintId)}">${escapeHTML(item.resolutionNotes || "")}</textarea>
-                  </div>
+    html += `
+      <div class="card">
+
+        <div class="section-title">
+          <strong>${escapeHTML(item.complaintType)}</strong>
+          <span class="status ${statusClass}">${statusText}</span>
+        </div>
+
+        <p><strong>الدكتور المسؤول:</strong>
+          ${escapeHTML(item.responsibleDoctor)}
+        </p>
+
+        <p><strong>تفاصيل الشكوى:</strong>
+          ${escapeHTML(item.complaintDetails)}
+        </p>
+
+        <p><strong>المريض:</strong>
+          ${escapeHTML(item.patientName || "-")}
+        </p>
+
+        <p><strong>رقم التليفون:</strong>
+          ${escapeHTML(item.patientPhone || "-")}
+        </p>
+
+        <p><strong>مسجل الشكوى:</strong>
+          ${escapeHTML(item.createdBy || "-")}
+        </p>
+
+        ${
+          imageId
+            ? `
+              <div class="complaint-attachment">
+                <p><strong>صورة الشكوى:</strong></p>
+                <div id="${imageContainerId}">جاري تحميل الصورة...</div>
+              </div>
+            `
+            : ""
+        }
+
+        ${
+          videoId
+            ? `
+              <div class="complaint-attachment">
+                <p><strong>فيديو الشكوى:</strong></p>
+                <div id="${videoContainerId}">جاري تحميل الفيديو...</div>
+              </div>
+            `
+            : ""
+        }
+
+        ${
+          item.canEdit
+            ? `
+              <hr class="divider">
+              <h3>تحديث الشكوى</h3>
+
+              <div class="form-grid">
+
+                <div class="field">
+                  <label>حالة الشكوى</label>
+                  <select id="status_${escapeHTML(item.complaintId)}">
+                    <option value="Open" ${item.complaintStatus === "Open" ? "selected" : ""}>مفتوحة</option>
+                    <option value="In Progress" ${item.complaintStatus === "In Progress" ? "selected" : ""}>جاري العمل</option>
+                    <option value="Resolved" ${item.complaintStatus === "Resolved" ? "selected" : ""}>تم الحل</option>
+                  </select>
                 </div>
 
-                <button class="success small" onclick="updateComplaint('${escapeJS(item.complaintId)}')">
-                  حفظ التعديل
-                </button>
-              `
-              : '<p class="muted">عرض فقط - لا توجد صلاحية لتعديل هذه الشكوى.</p>'
-          }
-        </div>
-      `;
-    });
+                <div class="field">
+                  <label>ملاحظات الحل</label>
+                  <textarea id="notes_${escapeHTML(item.complaintId)}">${escapeHTML(item.resolutionNotes || "")}</textarea>
+                </div>
 
-    $("complaintsContainer").innerHTML = html;
-  }
+              </div>
+
+              <button class="success small"
+                onclick="updateComplaint('${complaintKey}')">
+                حفظ التعديل
+              </button>
+            `
+            : '<p class="muted">عرض فقط - لا توجد صلاحية لتعديل هذه الشكوى.</p>'
+        }
+
+      </div>
+    `;
+  });
+
+  $("complaintsContainer").innerHTML = html;
+
+  // تحميل الصور والفيديوهات بعد عرض بطاقات الشكاوى
+  complaints.forEach(item => {
+    if (item.imageURL) {
+      loadComplaintAttachment(
+        item.complaintId,
+        item.imageURL,
+        "complaint_image_" + String(item.complaintId),
+        "image"
+      );
+    }
+
+    if (item.videoURL) {
+      loadComplaintAttachment(
+        item.complaintId,
+        item.videoURL,
+        "complaint_video_" + String(item.complaintId),
+        "video"
+      );
+    }
+  });
+}
 
   async function updateComplaint(complaintId) {
     const status = $("status_" + complaintId).value;
