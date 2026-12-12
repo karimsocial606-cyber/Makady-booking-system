@@ -769,6 +769,77 @@
   }
 
   async function api(action, payload = {}) {
+    async function loadComplaintAttachment(
+  complaintId,
+  fileId,
+  containerId,
+  mediaType
+) {
+  const container = document.getElementById(containerId);
+
+  if (!container || !fileId) return;
+
+  try {
+    container.textContent = "جاري تحميل المرفق...";
+
+    const response = await fetch(
+      API_URL.replace(/\/$/, "") + "/file",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          idToken: idToken,
+          complaintId: complaintId,
+          fileId: fileId
+        })
+      }
+    );
+
+    const contentType = response.headers.get("Content-Type") || "";
+
+    if (!response.ok || contentType.includes("application/json")) {
+      let errorMessage = "تعذر تحميل المرفق";
+
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData.message || errorMessage;
+      } catch {}
+
+      throw new Error(errorMessage);
+    }
+
+    const blob = await response.blob();
+    const fileUrl = URL.createObjectURL(blob);
+
+    container.innerHTML = "";
+
+    if (mediaType === "image") {
+      const img = document.createElement("img");
+      img.src = fileUrl;
+      img.alt = "صورة الشكوى";
+      img.style.maxWidth = "100%";
+      img.style.maxHeight = "350px";
+      img.style.borderRadius = "10px";
+      img.style.marginTop = "10px";
+      container.appendChild(img);
+    } else {
+      const video = document.createElement("video");
+      video.src = fileUrl;
+      video.controls = true;
+      video.preload = "metadata";
+      video.style.width = "100%";
+      video.style.maxHeight = "350px";
+      video.style.borderRadius = "10px";
+      video.style.marginTop = "10px";
+      container.appendChild(video);
+    }
+
+  } catch (error) {
+    container.textContent = error.message || "حدث خطأ أثناء تحميل المرفق";
+  }
+}
     if (!idToken) throw new Error("سجل الدخول الأول");
 
     const response = await fetch(API_URL, {
