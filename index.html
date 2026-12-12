@@ -678,10 +678,28 @@
           </div>
         </div>
 
-        <div class="field">
-          <label>تفاصيل الشكوى</label>
-          <textarea id="complaintDetails" placeholder="اكتب تفاصيل الشكوى"></textarea>
-        </div>
+       <div class="field">
+  <label>تفاصيل الشكوى</label>
+  <textarea id="complaintDetails" placeholder="اكتب تفاصيل الشكوى"></textarea>
+</div>
+
+<div class="field">
+  <label>إرفاق صورة للشكوى (اختياري)</label>
+  <input
+    type="file"
+    id="complaintImage"
+    accept="image/*"
+  >
+</div>
+
+<div class="field">
+  <label>إرفاق فيديو للشكوى (اختياري)</label>
+  <input
+    type="file"
+    id="complaintVideo"
+    accept="video/*"
+  >
+</div>
 
         <button class="danger" onclick="saveNewComplaint()">تسجيل الشكوى</button>
         <div id="newComplaintMessage" class="message"></div>
@@ -1576,47 +1594,109 @@
   // ==========================
 
   async function saveNewComplaint() {
-    clearMessage("newComplaintMessage");
+  clearMessage("newComplaintMessage");
 
-    if (!selectedPatient) {
-      showMessage("newComplaintMessage", "اختار المريض الأول", "error");
+  if (!selectedPatient) {
+    showMessage("newComplaintMessage", "اختار المريض الأول", "error");
+    return;
+  }
+
+  const payload = {
+    patientId: selectedPatient.patientId,
+    followUpId: $("complaintFollowUp").value,
+    complaintType: $("complaintType").value,
+    complaintDetails: $("complaintDetails").value.trim(),
+    responsibleDoctor: $("complaintResponsibleDoctor").value
+  };
+
+  const imageFile = $("complaintImage").files[0];
+  const videoFile = $("complaintVideo").files[0];
+
+  if (
+    !payload.followUpId ||
+    !payload.complaintType ||
+    !payload.complaintDetails ||
+    !payload.responsibleDoctor
+  ) {
+    showMessage("newComplaintMessage", "اكمل بيانات الشكوى كلها", "error");
+    return;
+  }
+
+  for (const file of [imageFile, videoFile]) {
+    if (file && file.size > 50 * 1024 * 1024) {
+      showMessage("newComplaintMessage", "حجم الملف أكبر من 50 ميجا", "error");
       return;
-    }
-
-    const payload = {
-      patientId: selectedPatient.patientId,
-      followUpId: $("complaintFollowUp").value,
-      complaintType: $("complaintType").value,
-      complaintDetails: $("complaintDetails").value.trim(),
-      responsibleDoctor: $("complaintResponsibleDoctor").value
-    };
-
-    if (
-      !payload.followUpId ||
-      !payload.complaintType ||
-      !payload.complaintDetails ||
-      !payload.responsibleDoctor
-    ) {
-      showMessage("newComplaintMessage", "اكمل بيانات الشكوى كلها", "error");
-      return;
-    }
-
-    try {
-      await api("saveComplaint", payload);
-
-      showMessage("newComplaintMessage", "تم تسجيل الشكوى بنجاح");
-
-      $("complaintType").value = "";
-      $("complaintDetails").value = "";
-      $("complaintResponsibleDoctor").value = "";
-
-      await selectPatient(selectedPatient.patientId);
-
-    } catch (error) {
-      showMessage("newComplaintMessage", error.message, "error");
     }
   }
 
+  let complaintSaved = false;
+
+  try {
+    const result = await api("saveComplaint", payload);
+    complaintSaved = true;
+
+    if (!result.complaintId) {
+      throw new Error("تم حفظ الشكوى لكن لم يتم استلام رقمها");
+    }
+
+    if (imageFile) {
+      await uploadComplaintAttachment(result.complaintId, imageFile);
+    }
+
+    if (videoFile) {
+      await uploadComplaintAttachment(result.complaintId, videoFile);
+    }
+
+    showMessage("newComplaintMessage", "تم تسجيل الشكوى والمرفقات بنجاح");
+
+    $("complaintType").value = "";
+    $("complaintDetails").value = "";
+    $("complaintResponsibleDoctor").value = "";
+    $("complaintImage").value = "";
+    $("complaintVideo").value = "";
+
+    await selectPatient(selectedPatient.patientId);
+
+  } catch (error) {
+    const message = complaintSaved
+      ? "تم تسجيل الشكوى، لكن حصلت مشكلة في رفع المرفق: " + error.message
+      : error.message;
+
+    showMessage("newComplaintMessage", message, "error");
+  }
+}
+
+async function uploadComplaintAttachment(complaintId, file) {
+  const session = await api("createComplaintUploadSession", {
+    complaintId: complaintId,
+    fileName: file.name,
+    mimeType: file.type,
+    fileSize: file.size
+  });
+
+  const response = await fetch(session.sessionUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": file.type
+    },
+    body: file
+  });
+
+  if (!response.ok) {
+    throw new Error("فشل رفع الملف إلى Google Drive");
+  }
+
+  const uploadedFile = await response.json();
+
+  if (!uploadedFile.id) {
+    throw new Error("لم يتم استلام رقم الملف من Google Drive");
+  }
+
+  await api("attachComplaintFile", {
+    complaintId: complaintId,
+    fileId: uploadedFile.id
+  });
+}
   // ==========================
   // قائمة الشكاوى وتعديلها
   // ==========================
