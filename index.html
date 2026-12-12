@@ -1215,12 +1215,18 @@
           <td>${escapeHTML(item.department)}</td>
           <td>${statusText}</td>
           <td>
-            ${
-              canUpdate
-                ? `<button class="small" onclick="toggleAppointmentStatus('${escapeJS(item.appointmentId)}','${item.status === "Given" ? "NotGiven" : "Given"}')">تغيير الحالة</button>`
-                : "-"
-            }
-          </td>
+  ${
+    canUpdate
+      ? `
+        <select id="status-${escapeJS(item.appointmentId)}">
+          <option value="NotGiven" ${item.status === "NotGiven" ? "selected" : ""}>لم يتم إعطاء الموعد</option>
+          <option value="Given" ${item.status === "Given" ? "selected" : ""}>تم إعطاء الموعد</option>
+        </select>
+        <button class="small" onclick="saveAppointmentStatus('${escapeJS(item.appointmentId)}')">حفظ</button>
+      `
+      : "-"
+  }
+</td>
         </tr>
       `;
     });
