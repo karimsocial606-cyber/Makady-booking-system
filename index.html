@@ -112,7 +112,21 @@ h2{color:#102b50}
 <button onclick="saveEmployee()">حفظ الموظف</button>
 <div id="employeeMessage" class="message"></div>
 </div>
+<div id="complaintsSection" class="card hidden">
+  <h2>شكاوى المرضى</h2>
 
+  <div id="doctorFilterContainer" class="hidden">
+    <label>اختر الدكتور لعرض الشكاوى</label>
+    <select id="complaintDoctorFilter" onchange="loadComplaints()">
+      <option value="">كل دكاترة الفرع والقسم</option>
+    </select>
+  </div>
+
+  <button onclick="loadComplaints()">تحديث الشكاوى</button>
+
+  <div id="complaintsMessage" class="message"></div>
+  <div id="complaintsList"></div>
+</div>
 <div class="card">
 <h2>المواعيد المسجلة</h2>
 
@@ -208,7 +222,7 @@ async function handleGoogleLogin(response){
     configureRole();
     await loadBookingOptions();
     await loadAppointments();
-
+await loadComplaints();
   }catch(error){
     idToken = "";
     el("loginMessage").innerText = error.message;
@@ -229,8 +243,23 @@ function configureRole(){
   if(role !== "Admin" && role !== "PatientManager"){
     el("appointmentStatus").disabled = true;
   }
-}
 
+  const complaintRoles = [
+    "Admin",
+    "CenterManager",
+    "PatientManager",
+    "Doctor",
+    "FollowUp"
+  ];
+
+  if(complaintRoles.includes(role)){
+    el("complaintsSection").classList.remove("hidden");
+  }
+
+  if(role === "PatientManager"){
+    el("doctorFilterContainer").classList.remove("hidden");
+  }
+}
 function logout(){
   idToken = "";
   currentUser = null;
@@ -279,7 +308,9 @@ async function loadBookingOptions(){
     };
 
     fillBranches();
-
+if(currentUser && currentUser.role === "PatientManager"){
+  fillComplaintDoctors();
+}
   }catch(error){
     el("bookingMessage").innerText =
       "تعذر تحميل بيانات الاختيار: " + error.message;
@@ -472,7 +503,22 @@ async function loadAppointments(){
     el("appointmentsList").innerText = error.message;
   }
 }
+function fillComplaintDoctors(){
+  const select = el("complaintDoctorFilter");
+  select.innerHTML = '<option value="">كل دكاترة الفرع والقسم</option>';
 
+  const doctors = bookingOptions.doctors.filter(doctor =>
+    doctor.branch === currentUser.branch &&
+    doctor.department === currentUser.department
+  );
+
+  doctors.forEach(doctor => {
+    const option = document.createElement("option");
+    option.value = doctor.name;
+    option.textContent = doctor.name;
+    select.appendChild(option);
+  });
+}
 function formatDateValue(value){
   if(!value) return "";
 
@@ -600,6 +646,53 @@ function renderAppointments(){
 
     list.appendChild(item);
   });
+}
+  async function loadComplaints(){
+  const list = el("complaintsList");
+  const message = el("complaintsMessage");
+
+  list.innerHTML = "";
+  message.innerText = "جاري تحميل الشكاوى...";
+
+  try{
+    const doctorName =
+      currentUser.role === "PatientManager"
+        ? el("complaintDoctorFilter").value
+        : "";
+
+    const result = await api("getComplaints", {
+      doctorName: doctorName
+    });
+
+    const complaints = result.complaints || [];
+
+    message.innerText = "عدد الشكاوى: " + complaints.length;
+
+    if(complaints.length === 0){
+      list.innerText = "لا توجد شكاوى مسجلة";
+      return;
+    }
+
+    complaints.forEach(complaint => {
+      const item = document.createElement("div");
+      item.className = "appointment";
+
+      const details = document.createElement("div");
+      details.textContent =
+        "نوع الشكوى: " + (complaint.complaintType || "") +
+        "\nتفاصيل الشكوى: " + (complaint.complaintDetails || "") +
+        "\nالدكتور المسؤول: " + (complaint.responsibleDoctor || "") +
+        "\nحالة الشكوى: " + (complaint.complaintStatus || "") +
+        "\nمسجل الشكوى: " + (complaint.createdBy || "") +
+        "\nملاحظات الحل: " + (complaint.resolutionNotes || "");
+
+      item.appendChild(details);
+      list.appendChild(item);
+    });
+
+  }catch(error){
+    message.innerText = "تعذر تحميل الشكاوى: " + error.message;
+  }
 }
 </script>
 
