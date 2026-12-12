@@ -1667,38 +1667,60 @@
 }
 
 async function uploadComplaintAttachment(complaintId, file) {
-  const session = await api("createComplaintUploadSession", {
-    complaintId: complaintId,
-    fileName: file.name,
-    mimeType: file.type,
-    fileSize: file.size
-  });
+  let stage = "إنشاء جلسة الرفع";
 
-  const response = await fetch(session.sessionUrl, {
-    method: "PUT",
-    headers: {
-      "Content-Type": file.type
-    },
-    body: file
-  });
+  try {
+    const session = await api("createComplaintUploadSession", {
+      complaintId: complaintId,
+      fileName: file.name,
+      mimeType: file.type,
+      fileSize: file.size
+    });
 
- if (!response.ok) {
-  const errorText = await response.text();
-  throw new Error(
-    "خطأ Google Drive (" + response.status + "): " + errorText
-  );
-}
+    if (!session.sessionUrl) {
+      throw new Error("لم يصل رابط جلسة الرفع");
+    }
 
-  const uploadedFile = await response.json();
+    stage = "إرسال الملف إلى Google Drive";
 
-  if (!uploadedFile.id) {
-    throw new Error("لم يتم استلام رقم الملف من Google Drive");
+    let response;
+
+    try {
+      response = await fetch(session.sessionUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": file.type
+        },
+        body: file
+      });
+    } catch (error) {
+      throw new Error("تعذر الاتصال بـ Google Drive: " + error.message);
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        "استجابة Google Drive رقم " +
+        response.status + ": " + errorText
+      );
+    }
+
+    const uploadedFile = await response.json();
+
+    if (!uploadedFile.id) {
+      throw new Error("Google Drive لم يرجع رقم الملف");
+    }
+
+    stage = "ربط الملف بالشكوى";
+
+    await api("attachComplaintFile", {
+      complaintId: complaintId,
+      fileId: uploadedFile.id
+    });
+
+  } catch (error) {
+    throw new Error(stage + " — " + error.message);
   }
-
-  await api("attachComplaintFile", {
-    complaintId: complaintId,
-    fileId: uploadedFile.id
-  });
 }
   // ==========================
   // قائمة الشكاوى وتعديلها
