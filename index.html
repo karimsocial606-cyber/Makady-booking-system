@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Makady Booking System</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      color: #202b40;
+    }
+    header {
+      background: #142b50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    header h2 { margin: 0 0 7px; }
+    main {
+      max-width: 1050px;
+      margin: 22px auto;
+      padding: 0 14px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px #0000000c;
+    }
+    h3 { margin-top: 0; color: #142b50; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccd3df;
+      border-radius: 7px;
+      margin: 6px 0 13px;
+      font-size: 15px;
+      background: white;
+    }
+    label { font-size: 14px; font-weight: bold; }
+    button {
+      background: #18365f;
+      color: white;
+      border: 0;
+      border-radius: 7px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 15px;
+      margin: 4px;
+    }
+    button.secondary { background: #64748b; }
+    button.danger { background: #a83232; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 14px;
+    }
+    .hidden { display: none !important; }
+    .message { padding: 12px; border-radius: 7px; margin: 10px 0; }
+    .error { background: #ffe7e7; color: #9b2222; }
+    .success { background: #e5f7eb; color: #176b35; }
+    .appointment {
+      border: 1px solid #dce2eb;
+      border-radius: 9px;
+      padding: 13px;
+      margin: 10px 0;
+      background: #fff;
+    }
+    .appointment p { margin: 7px 0; }
+    .muted { color: #64748b; font-size: 13px; }
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #loginBox { text-align: center; padding: 35px 15px; }
+    #googleButton { display: inline-block; margin-top: 15px; }
+  </style>
+</head>
+<body>
+<header>
+  <h2>مركز مكادي لطب الأسنان</h2>
+  <div>Makady Booking System</div>
+</header>
+
+<main>
+  <section class="card" id="loginBox">
+    <h3>تسجيل الدخول</h3>
+    <p>سجل الدخول باستخدام إيميل العمل المسجل في النظام.</p>
+    <div id="googleButton"></div>
+    <div id="loginMessage"></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="card topline">
+      <div>
+        <h3 id="welcome" style="margin-bottom:5px"></h3>
+        <div id="userDetails" class="muted"></div>
+      </div>
+      <button class="secondary" onclick="logout()">تسجيل الخروج</button>
+    </div>
+
+    <div class="card" id="bookingCard">
+      <h3>حجز موعد جديد</h3>
+      <form id="bookingForm">
+        <div class="grid">
+          <div>
+            <label>اسم المريض</label>
+            <input id="patientName" required>
+          </div>
+          <div>
+            <label>رقم الموبايل</label>
+            <input id="patientPhone" type="tel" required>
+          </div>
+          <div>
+            <label>تاريخ الموعد</label>
+            <input id="appointmentDate" type="date" required>
+          </div>
+          <div>
+            <label>وقت الموعد</label>
+            <input id="appointmentTime" type="time" required>
+          </div>
+          <div>
+            <label>اسم الدكتور</label>
+            <input id="doctorName" required>
+          </div>
+          <div>
+            <label>الفرع</label>
+            <input id="branch" required>
+          </div>
+          <div>
+            <label>القسم</label>
+            <input id="department" required>
+          </div>
+        </div>
+        <label>ملاحظات</label>
+        <textarea id="notes" rows="3"></textarea>
+        <button type="submit">حفظ الموعد</button>
+      </form>
+      <div id="bookingMessage"></div>
+    </div>
+
+    <div class="card" id="employeesCard">
+      <h3>إضافة موظف جديد</h3>
+      <form id="employeeForm">
+        <div class="grid">
+          <div>
+            <label>اسم الموظف</label>
+            <input id="employeeName" required>
+          </div>
+          <div>
+            <label>الإيميل</label>
+            <input id="employeeEmail" type="email" required>
+          </div>
+          <div>
+            <label>الصلاحية</label>
+            <select id="employeeRole">
+              <option value="PatientManager">PatientManager</option>
+              <option value="Employee">Employee</option>
+              <option value="Doctor">Doctor</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label>الفرع</label>
+            <input id="employeeBranch" required>
+          </div>
+          <div>
+            <label>القسم</label>
+            <input id="employeeDepartment" required>
+          </div>
+        </div>
+        <button type="submit">إضافة الموظف</button>
+      </form>
+      <div id="employeeMessage"></div>
+      <button class="secondary" onclick="loadEmployees()">عرض الموظفين</button>
+      <div id="employeesList"></div>
+    </div>
+
+    <div class="card">
+      <div class="topline">
+        <h3>المواعيد</h3>
+        <button onclick="loadAppointments()">تحديث المواعيد</button>
+      </div>
+      <div id="appointmentsMessage"></div>
+      <div id="appointmentsList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const API_URL = "https://makady-booking-api.karimsocial606.workers.dev/";
+const GOOGLE_CLIENT_ID = "35630835044-u8lo9g8e4qeokdrae4tjj67p5ifkmj4o.apps.googleusercontent.com";
+
+let idToken = "";
+let currentUser = null;
+let appointments = [];
+
+function showMessage(elementId, message, type = "error") {
+  const el = document.getElementById(elementId);
+  el.className = "message " + type;
+  el.textContent = message;
+}
+
+async function api(action, payload = {}) {
+  if (!idToken) throw new Error("سجل الدخول أولاً");
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action,
+      idToken,
+      payload
+    })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.message || "حصل خطأ في الطلب");
+  }
+
+  return result;
+}
+
+function initializeGoogleLogin() {
+  if (!window.google || !google.accounts || !google.accounts.id) {
+    setTimeout(initializeGoogleLogin, 500);
+    return;
+  }
+
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleLogin
+  });
+
+  google.accounts.id.renderButton(
+    document.getElementById("googleButton"),
+    { theme: "outline", size: "large", text: "signin_with", width: 260 }
+  );
+}
+
+async function handleGoogleLogin(response) {
+  idToken = response.credential;
+
+  try {
+    showMessage("loginMessage", "جاري التحقق من الحساب...", "success");
+
+    const result = await api("login");
+    currentUser = result.user;
+
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+
+    document.getElementById("welcome").textContent =
+      "أهلاً " + currentUser.name;
+
+    document.getElementById("userDetails").textContent =
+      currentUser.email + " | " + currentUser.role;
+
+    applyPermissions();
+    await loadAppointments();
+
+  } catch (error) {
+    idToken = "";
+    showMessage("loginMessage", error.message);
+  }
+}
+
+function applyPermissions() {
+  const role = currentUser.role;
+
+  document.getElementById("bookingCard").classList.toggle(
+    "hidden", role === "Doctor"
+  );
+
+  document.getElementById("employeesCard").classList.toggle(
+    "hidden", role !== "Admin"
+  );
+}
+
+async function loadAppointments() {
+  try {
+    document.getElementById("appointmentsMessage").textContent =
+      "جاري تحميل المواعيد...";
+
+    const result = await api("getAppointments");
+    appointments = result.appointments || [];
+    renderAppointments();
+
+    document.getElementById("appointmentsMessage").textContent =
+      "عدد المواعيد: " + appointments.length;
+
+  } catch (error) {
+    showMessage("appointmentsMessage", error.message);
+  }
+}
+
+function renderAppointments() {
+  const container = document.getElementById("appointmentsList");
+  container.innerHTML = "";
+
+  if (!appointments.length) {
+    container.textContent = "لا توجد مواعيد ظاهرة لحسابك حالياً.";
+    return;
+  }
+
+  appointments.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "appointment";
+
+    const fields = [
+      ["اسم المريض", item.patientName],
+      ["رقم الموبايل", item.patientPhone],
+      ["التاريخ", item.appointmentDate],
+      ["الوقت", item.appointmentTime],
+      ["الدكتور", item.doctorName],
+      ["الفرع", item.branch],
+      ["القسم", item.department],
+      ["الحالة", item.status],
+      ["الموظف الذي سجل", item.employeeName]
+    ];
+
+    fields.forEach(([label, value]) => {
+      const p = document.createElement("p");
+      p.textContent = label + ": " + (value || "-");
+      card.appendChild(p);
+    });
+
+    if (["Admin", "PatientManager"].includes(currentUser.role)) {
+      const select = document.createElement("select");
+
+      [
+        "NotGiven",
+        "Confirmed",
+        "Completed",
+        "Cancelled",
+        "NoShow"
+      ].forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        if (status === item.status) option.selected = true;
+        select.appendChild(option);
+      });
+
+      const button = document.createElement("button");
+      button.textContent = "تحديث الحالة";
+
+      button.onclick = async () => {
+        try {
+          button.disabled = true;
+          await api("updateAppointmentStatus", {
+            appointmentId: item.appointmentId,
+            status: select.value
+          });
+          await loadAppointments();
+        } catch (error) {
+          alert(error.message);
+          button.disabled = false;
+        }
+      };
+
+      card.appendChild(select);
+      card.appendChild(button);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+document.getElementById("bookingForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const appointment = {
+    patientName: document.getElementById("patientName").value.trim(),
+    patientPhone: document.getElementById("patientPhone").value.trim(),
+    appointmentDate: document.getElementById("appointmentDate").value,
+    appointmentTime: document.getElementById("appointmentTime").value,
+    doctorName: document.getElementById("doctorName").value.trim(),
+    branch: document.getElementById("branch").value.trim(),
+    department: document.getElementById("department").value.trim(),
+    status: "NotGiven",
+    notes: document.getElementById("notes").value.trim()
+  };
+
+  try {
+    await api("saveAppointment", { appointment });
+    showMessage("bookingMessage", "تم حفظ الموعد بنجاح", "success");
+    event.target.reset();
+    await loadAppointments();
+  } catch (error) {
+    showMessage("bookingMessage", error.message);
+  }
+});
+
+document.getElementById("employeeForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const employee = {
+    name: document.getElementById("employeeName").value.trim(),
+    email: document.getElementById("employeeEmail").value.trim(),
+    role: document.getElementById("employeeRole").value,
+    branch: document.getElementById("employeeBranch").value.trim(),
+    department: document.getElementById("employeeDepartment").value.trim()
+  };
+
+  try {
+    await api("addEmployee", { employee });
+    showMessage("employeeMessage", "تمت إضافة الموظف بنجاح", "success");
+    event.target.reset();
+    await loadEmployees();
+  } catch (error) {
+    showMessage("employeeMessage", error.message);
+  }
+});
+
+async function loadEmployees() {
+  try {
+    const result = await api("getEmployeesList");
+    const container = document.getElementById("employeesList");
+    container.innerHTML = "";
+
+    (result.employees || []).forEach(employee => {
+      const p = document.createElement("p");
+      p.textContent =
+        employee.name + " | " + employee.email + " | " +
+        employee.role + " | " + employee.branch + " | " +
+        employee.department;
+      container.appendChild(p);
+    });
+  } catch (error) {
+    showMessage("employeeMessage", error.message);
+  }
+}
+
+function logout() {
+  idToken = "";
+  currentUser = null;
+  appointments = [];
+
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("loginMessage").textContent = "";
+  document.getElementById("googleButton").innerHTML = "";
+
+  initializeGoogleLogin();
+}
+
+window.addEventListener("load", initializeGoogleLogin);
+</script>
+</body>
+</html>
