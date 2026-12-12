@@ -1696,16 +1696,15 @@ async function uploadComplaintAttachment(complaintId, file) {
     const uploadedFile = await response.json();
 
     if (!response.ok || !uploadedFile.success || !uploadedFile.fileId) {
-      throw new Error(
-        uploadedFile.message || "فشل رفع الملف"
-      );
+      throw new Error(uploadedFile.message || "فشل رفع الملف");
     }
 
     stage = "ربط الملف بالشكوى";
 
     await api("attachComplaintFile", {
       complaintId: complaintId,
-      fileId: uploadedFile.fileId
+      fileId: uploadedFile.fileId,
+      uploadId: session.uploadId
     });
 
   } catch (error) {
