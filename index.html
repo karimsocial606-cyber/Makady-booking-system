@@ -1235,19 +1235,24 @@
     $("appointmentsContainer").innerHTML = html;
   }
 
-  async function toggleAppointmentStatus(appointmentId, status) {
-    try {
-      await api("updateAppointmentStatus", {
-        appointmentId: appointmentId,
-        status: status
-      });
+ async function saveAppointmentStatus(appointmentId) {
+  try {
+    const status = document.getElementById(
+      "status-" + appointmentId
+    ).value;
 
-      await loadAppointments();
+    await api("updateAppointmentStatus", {
+      appointmentId: appointmentId,
+      status: status
+    });
 
-    } catch (error) {
-      alert(error.message);
-    }
+    alert("تم تحديث حالة الموعد بنجاح");
+    await loadAppointments();
+
+  } catch (error) {
+    alert(error.message);
   }
+}
 
   // ==========================
   // الموظفون
