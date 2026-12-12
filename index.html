@@ -678,6 +678,7 @@ function renderAppointments(){
       item.className = "appointment";
 
       const details = document.createElement("div");
+      details.style.whiteSpace = "pre-line";
       details.textContent =
         "نوع الشكوى: " + (complaint.complaintType || "") +
         "\nتفاصيل الشكوى: " + (complaint.complaintDetails || "") +
@@ -687,6 +688,56 @@ function renderAppointments(){
         "\nملاحظات الحل: " + (complaint.resolutionNotes || "");
 
       item.appendChild(details);
+
+      if(complaint.canEdit === true){
+        const statusLabel = document.createElement("label");
+        statusLabel.textContent = "تغيير حالة الشكوى";
+
+        const status = document.createElement("select");
+        status.innerHTML = `
+          <option value="Open">مفتوحة</option>
+          <option value="In Progress">قيد الحل</option>
+          <option value="Resolved">تم الحل</option>
+        `;
+        status.value = complaint.complaintStatus || "Open";
+
+        const notesLabel = document.createElement("label");
+        notesLabel.textContent = "ملاحظات الحل";
+
+        const notes = document.createElement("textarea");
+        notes.value = complaint.resolutionNotes || "";
+        notes.placeholder = "اكتب ملاحظات الحل هنا";
+
+        const saveButton = document.createElement("button");
+        saveButton.textContent = "حفظ التعديل";
+
+        saveButton.onclick = async function(){
+          saveButton.disabled = true;
+          saveButton.textContent = "جاري الحفظ...";
+
+          try{
+            await api("updateComplaintStatus", {
+              complaintId: complaint.complaintId,
+              complaintStatus: status.value,
+              resolutionNotes: notes.value.trim()
+            });
+
+            await loadComplaints();
+
+          }catch(error){
+            alert("تعذر تحديث الشكوى: " + error.message);
+            saveButton.disabled = false;
+            saveButton.textContent = "حفظ التعديل";
+          }
+        };
+
+        item.appendChild(statusLabel);
+        item.appendChild(status);
+        item.appendChild(notesLabel);
+        item.appendChild(notes);
+        item.appendChild(saveButton);
+      }
+
       list.appendChild(item);
     });
 
