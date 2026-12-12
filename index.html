@@ -1774,7 +1774,7 @@ async function uploadComplaintAttachment(complaintId, file) {
 
     stage = "إرسال الملف إلى Cloudflare";
 
-    const response = await fetch(API_URL + "/upload", {
+   const response = await fetch(API_URL.replace(/\/$/, "") + "/upload", {
       method: "POST",
       headers: {
         "Content-Type": file.type,
@@ -2013,20 +2013,3 @@ console.log("COMPLAINTS DATA:", result.complaints);
 
 </body>
 </html>
-<div class="field">
-  <label>إرفاق صورة للشكوى (اختياري)</label>
-  <input
-    type="file"
-    id="complaintImage"
-    accept="image/*"
-  >
-</div>
-
-<div class="field">
-  <label>إرفاق فيديو للشكوى (اختياري)</label>
-  <input
-    type="file"
-    id="complaintVideo"
-    accept="video/*"
-  >
-</div>
