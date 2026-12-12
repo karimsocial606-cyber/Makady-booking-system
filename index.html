@@ -1222,7 +1222,7 @@
           <option value="NotGiven" ${item.status === "NotGiven" ? "selected" : ""}>لم يتم إعطاء الموعد</option>
           <option value="Given" ${item.status === "Given" ? "selected" : ""}>تم إعطاء الموعد</option>
         </select>
-        <button class="small" onclick="saveAppointmentStatus('${escapeJS(item.appointmentId)}')">حفظ</button>
+        <button type="button" class="small" onclick="saveAppointmentStatus('${escapeJS(item.appointmentId)}')">حفظ</button>
       `
       : "-"
   }
