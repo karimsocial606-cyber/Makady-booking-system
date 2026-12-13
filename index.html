@@ -1521,19 +1521,21 @@ const showLabStatus = [
           ${
             canUpdateLab
               ? `
-                <select id="lab-status-${escapeJS(item.appointmentId)}">
-                  <option value="Ready">جاهزة</option>
-                  <option value="NotReady"
-                    ${item.labStatus === "NotReady" ? "selected" : ""}>
-                    مش جاهزة
-                  </option>
-                </select>
+                <select
+  id="lab-status-${escapeJS(item.appointmentId)}"
+  onchange="toggleLabNotes('${escapeJS(item.appointmentId)}')"
+>
+  <option value="" selected disabled>اختر حالة المعمل</option>
+  <option value="Ready">جاهزة</option>
+  <option value="NotReady">مش جاهزة</option>
+</select>
 
-                <textarea
-                  id="lab-notes-${escapeJS(item.appointmentId)}"
-                  placeholder="سبب عدم الجاهزية (اختياري)"
-                  rows="2"
-                >${escapeHTML(item.labNotes || "")}</textarea>
+<textarea
+  id="lab-notes-${escapeJS(item.appointmentId)}"
+  placeholder="سبب عدم الجاهزية (اختياري)"
+  rows="2"
+  style="display:none;"
+>${escapeHTML(item.labNotes || "")}</textarea>
 
                 <button type="button" class="small"
                   onclick="saveLabStatus('${escapeJS(item.appointmentId)}')">
@@ -1588,6 +1590,12 @@ const showLabStatus = [
   `;
 
   return html;
+}
+  function toggleLabNotes(appointmentId) {
+  const status = $("lab-status-" + appointmentId).value;
+  const notes = $("lab-notes-" + appointmentId);
+
+  notes.style.display = status === "NotReady" ? "block" : "none";
 }
 function renderAppointments(appointments) {
   const activeAppointments = appointments.filter(
@@ -1652,7 +1660,13 @@ async function saveAppointmentStatus(appointmentId) {
 }
   async function saveLabStatus(appointmentId) {
   const labStatus = $("lab-status-" + appointmentId).value;
-  const labNotes = $("lab-notes-" + appointmentId).value;
+
+if (!labStatus) {
+  alert("من فضلك اختر حالة المعمل أولاً");
+  return;
+}
+
+const labNotes = $("lab-notes-" + appointmentId).value;
 
   try {
     await api("updateLabStatus", {
