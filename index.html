@@ -1391,88 +1391,110 @@ function searchGivenAppointments(value) {
       row.dataset.search.includes(query) ? "" : "none";
   });
 }
-  function renderAppointmentTable(items) {
-    if (!items.length) {
-      return '<p class="muted">لا توجد مواعيد في هذه القائمة.</p>';
-    }
 
-    let html = `
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>المريض</th>
-              <th>التليفون</th>
-              <th>التاريخ</th>
-              <th>الوقت</th>
-              <th>الدكتور</th>
-              <th>الفرع</th>
-              <th>القسم</th>
-              <th>الحالة</th>
-              <th>الإجراء</th>
-            </tr>
-          </thead>
-          <tbody>
-    `;
+function searchGivenAppointments(value) {
+  givenAppointmentsSearch = value;
 
-    items.forEach(item => {
-      const statusText =
-        item.status === "Given"
-          ? "تم إعطاء الموعد"
-          : "لم يتم إعطاء الموعد";
+  const query = normalizeArchiveSearch(value);
 
-      const canUpdate =
-        ["Admin", "PatientManager"].includes(currentUser.role);
+  document.querySelectorAll(
+    "#givenAppointmentsArchive tbody tr"
+  ).forEach(row => {
+    row.style.display =
+      (row.dataset.search || "").includes(query) ? "" : "none";
+  });
+}
+
+function renderAppointmentTable(items) {
+  if (!items.length) {
+    return '<p class="muted">لا توجد مواعيد في هذه القائمة.</p>';
+  }
+
+  let html = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المريض</th>
+            <th>التليفون</th>
+            <th>التاريخ</th>
+            <th>الوقت</th>
+            <th>الدكتور</th>
+            <th>الفرع</th>
+            <th>القسم</th>
+            <th>الحالة</th>
+            <th>الإجراء</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+  items.forEach(item => {
+    const statusText = item.status === "Given"
+      ? "تم إعطاء الموعد"
+      : "لم يتم إعطاء الموعد";
+
+    const canUpdate =
+      ["Admin", "PatientManager"].includes(currentUser.role);
 
     const rowSearchText = [
-  item.patientName,
-  item.patientPhone,
-  item.appointmentDate
-].map(normalizeArchiveSearch).join(" ");
-
-html += `
-  <tr data-search="${escapeHTML(rowSearchText)}">
-          <td>${escapeHTML(item.patientName)}</td>
-          <td>${escapeHTML(item.patientPhone)}</td>
-          <td>${escapeHTML(item.appointmentDate)}</td>
-          <td>${escapeHTML(item.appointmentTime)}</td>
-          <td>${escapeHTML(item.doctorName)}</td>
-          <td>${escapeHTML(item.branch)}</td>
-          <td>${escapeHTML(item.department)}</td>
-          <td>${statusText}</td>
-          <td>
-            ${
-              canUpdate
-                ? `
-                  <select id="status-${escapeJS(item.appointmentId)}">
-                    <option value="NotGiven" ${item.status === "NotGiven" ? "selected" : ""}>
-                      لم يتم إعطاء الموعد
-                    </option>
-                    <option value="Given" ${item.status === "Given" ? "selected" : ""}>
-                      تم إعطاء الموعد
-                    </option>
-                  </select>
-
-                  <button type="button" class="small"
-                    onclick="saveAppointmentStatus('${escapeJS(item.appointmentId)}')">
-                    حفظ
-                  </button>
-                `
-                : "-"
-            }
-          </td>
-        </tr>
-      `;
-    });
+      item.patientName,
+      item.patientPhone,
+      item.appointmentDate
+    ].map(normalizeArchiveSearch).join(" ");
 
     html += `
-          </tbody>
-        </table>
-      </div>
-    `;
+      <tr data-search="${escapeHTML(rowSearchText)}">
+        <td>${escapeHTML(item.patientName)}</td>
+        <td>${escapeHTML(item.patientPhone)}</td>
+        <td>${escapeHTML(item.appointmentDate)}</td>
+        <td>${escapeHTML(item.appointmentTime)}</td>
+        <td>${escapeHTML(item.doctorName)}</td>
+        <td>${escapeHTML(item.branch)}</td>
+        <td>${escapeHTML(item.department)}</td>
+        <td>${statusText}</td>
+        <td>
+          ${
+            canUpdate
+              ? `
+                <select id="status-${escapeJS(item.appointmentId)}">
+                  <option value="NotGiven" ${item.status === "NotGiven" ? "selected" : ""}>
+                    لم يتم إعطاء الموعد
+                  </option>
+                  <option value="Given" ${item.status === "Given" ? "selected" : ""}>
+                    تم إعطاء الموعد
+                  </option>
+                </select>
 
-    return html;
-  }
+                <button type="button" class="small"
+                  onclick="saveAppointmentStatus('${escapeJS(item.appointmentId)}')">
+                  حفظ
+                </button>
+              `
+              : "-"
+          }
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  return html;
+}
+
+function renderAppointments(appointments) {
+  const activeAppointments = appointments.filter(
+    item => item.status !== "Given"
+  );
+
+  const givenAppointments = appointments.filter(
+    item => item.status === "Given"
+  );
 
   let html = `
     <h3>المواعيد المسجلة (${activeAppointments.length})</h3>
@@ -1480,31 +1502,35 @@ html += `
 
   html += renderAppointmentTable(activeAppointments);
 
- html += `
-  <details class="card" style="margin-top:20px;">
-    <summary style="cursor:pointer;font-weight:bold;padding:10px;">
-      المواعيد التي تم إعطاؤها (${givenAppointments.length})
-    </summary>
+  html += `
+    <details class="card" style="margin-top:20px;">
+      <summary style="cursor:pointer;font-weight:bold;padding:10px;">
+        المواعيد التي تم إعطاؤها (${givenAppointments.length})
+      </summary>
 
-    <div style="margin-top:15px;">
+      <div style="margin-top:15px;">
 
-      <input
-        type="text"
-        id="givenAppointmentsSearch"
-        placeholder="ابحث بالاسم أو رقم التليفون أو التاريخ..."
-        value="${escapeHTML(givenAppointmentsSearch)}"
-        oninput="searchGivenAppointments(this.value)"
-        style="width:100%;padding:12px;margin-bottom:15px;box-sizing:border-box;"
-      >
+        <input
+          type="text"
+          id="givenAppointmentsSearch"
+          placeholder="ابحث بالاسم أو رقم التليفون أو التاريخ..."
+          value="${escapeHTML(givenAppointmentsSearch)}"
+          oninput="searchGivenAppointments(this.value)"
+          style="width:100%;padding:12px;margin-bottom:15px;"
+        >
 
-      <div id="givenAppointmentsArchive">
-        ${renderAppointmentTable(givenAppointments)}
+        <div id="givenAppointmentsArchive">
+          ${renderAppointmentTable(givenAppointments)}
+        </div>
+
       </div>
+    </details>
+  `;
 
-    </div>
-  </details>
-`;
- async function saveAppointmentStatus(appointmentId) {
+  $("appointmentsContainer").innerHTML = html;
+}
+
+async function saveAppointmentStatus(appointmentId) {
   try {
     const status = document.getElementById(
       "status-" + appointmentId
@@ -1522,7 +1548,6 @@ html += `
     alert(error.message);
   }
 }
-
   // ==========================
   // الموظفون
   // ==========================
@@ -1996,6 +2021,19 @@ console.log("COMPLAINTS DATA:", result.complaints);
     }
   }
 
+function searchResolvedComplaints(value) {
+  resolvedComplaintsSearch = value;
+
+  const query = normalizeArchiveSearch(value);
+
+  document.querySelectorAll(
+    "#resolvedComplaintsArchive .archive-complaint"
+  ).forEach(card => {
+    card.style.display =
+      (card.dataset.search || "").includes(query) ? "" : "none";
+  });
+}
+
 function renderComplaints(complaints) {
   const activeComplaints = complaints.filter(
     item => item.complaintStatus !== "Resolved"
@@ -2145,46 +2183,82 @@ function renderComplaints(complaints) {
       <summary style="cursor:pointer;font-weight:bold;padding:10px;">
         الشكاوى المحلولة (${resolvedComplaints.length})
       </summary>
+
       <div style="margin-top:15px;">
+
+        <input
+          type="text"
+          id="resolvedComplaintsSearch"
+          placeholder="ابحث بالاسم أو رقم التليفون أو التاريخ..."
+          value="${escapeHTML(resolvedComplaintsSearch)}"
+          oninput="searchResolvedComplaints(this.value)"
+          style="width:100%;padding:12px;margin-bottom:15px;box-sizing:border-box;"
+        >
+
+        <div id="resolvedComplaintsArchive">
   `;
 
- html += `
-  <input
-    type="text"
-    id="resolvedComplaintsSearch"
-    placeholder="ابحث بالاسم أو رقم التليفون أو التاريخ..."
-    value="${escapeHTML(resolvedComplaintsSearch)}"
-    oninput="searchResolvedComplaints(this.value)"
-    style="width:100%;padding:12px;margin-bottom:15px;box-sizing:border-box;"
-  >
+  html += resolvedComplaints.length
+    ? resolvedComplaints.map(item => {
+        const searchText = [
+          item.patientName,
+          item.patientPhone,
+          item.complaintDate,
+          item.createdAt,
+          item.timestamp,
+          item.complaintDetails,
+          item.complaintType
+        ].map(normalizeArchiveSearch).join(" ");
 
-  <div id="resolvedComplaintsArchive">
-`;
+        return `
+          <div
+            class="archive-complaint"
+            data-search="${escapeHTML(searchText)}"
+          >
+            ${renderComplaintCard(item)}
+          </div>
+        `;
+      }).join("")
+    : '<p class="muted">لا توجد شكاوى محلولة حتى الآن.</p>';
 
-html += resolvedComplaints.length
-  ? resolvedComplaints.map(item => {
-      const searchText = [
-        item.patientName,
-        item.patientPhone,
-        item.complaintDate,
-        item.complaintDetails,
-        item.complaintType
-      ].map(normalizeArchiveSearch).join(" ");
-
-      return `
-        <div
-          class="archive-complaint"
-          data-search="${escapeHTML(searchText)}"
-        >
-          ${renderComplaintCard(item)}
+  html += `
         </div>
-      `;
-    }).join("")
-  : '<p class="muted">لا توجد شكاوى محلولة حتى الآن.</p>';
+      </div>
+    </details>
+  `;
 
-html += `
-  </div>
-`;
+  $("complaintsContainer").innerHTML = html;
+
+  complaints.forEach(item => {
+    const imageIds = [
+      ...new Set([
+        ...(Array.isArray(item.imageURLs) ? item.imageURLs : []),
+        ...(item.imageURL ? [item.imageURL] : [])
+      ].filter(Boolean))
+    ];
+
+    imageIds.forEach((fileId, index) => {
+      const containerId =
+        "complaint_image_" + String(item.complaintId) + "_" + index;
+
+      loadComplaintAttachment(
+        item.complaintId,
+        fileId,
+        containerId,
+        "image"
+      );
+    });
+
+    if (item.videoURL) {
+      loadComplaintAttachment(
+        item.complaintId,
+        item.videoURL,
+        "complaint_video_" + String(item.complaintId),
+        "video"
+      );
+    }
+  });
+}
   async function updateComplaint(complaintId) {
     const status = $("status_" + complaintId).value;
     const resolutionNotes = $("notes_" + complaintId).value.trim();
