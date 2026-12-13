@@ -516,10 +516,20 @@
         </div>
 
         <div class="check-row">
-          <label><input type="checkbox" id="employeeBookingAccess" checked> صلاحية حجز المواعيد</label>
-          <label><input type="checkbox" id="employeeFollowUpAccess"> صلاحية قسم المتابعة</label>
-        </div>
+         <label>
+  <input type="checkbox" id="employeeBookingAccess" checked>
+  صلاحية حجز المواعيد
+</label>
 
+<label>
+  <input type="checkbox" id="employeeFollowUpAccess">
+  صلاحية قسم المتابعة
+</label>
+
+<label>
+  <input type="checkbox" id="employeeLabAccess">
+  صلاحية مسؤول المعمل
+</label>
         <button onclick="addEmployee()">إضافة الموظف</button>
         <div id="employeeMessage" class="message"></div>
       </div>
@@ -1612,15 +1622,16 @@ async function saveAppointmentStatus(appointmentId) {
   async function addEmployee() {
     clearMessage("employeeMessage");
 
-    const employee = {
-      name: $("employeeName").value.trim(),
-      email: $("employeeEmail").value.trim(),
-      role: $("employeeRole").value,
-      branch: $("employeeBranch").value,
-      department: $("employeeDepartment").value,
-      bookingAccess: $("employeeBookingAccess").checked,
-      followUpAccess: $("employeeFollowUpAccess").checked
-    };
+   const employee = {
+  name: $("employeeName").value.trim(),
+  email: $("employeeEmail").value.trim(),
+  role: $("employeeRole").value,
+  branch: $("employeeBranch").value,
+  department: $("employeeDepartment").value,
+  bookingAccess: $("employeeBookingAccess").checked,
+  followUpAccess: $("employeeFollowUpAccess").checked,
+  labAccess: $("employeeLabAccess").checked
+};
 
     if (!employee.name || !employee.email) {
       showMessage("employeeMessage", "اكتب اسم الموظف والإيميل", "error");
