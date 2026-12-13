@@ -987,7 +987,8 @@ container.appendChild(img);
 
     try {
       const result = await api("login");
-      currentUser = result.user;
+     currentUser = result.user;
+console.log("USER DATA:", JSON.stringify(currentUser));
 
       await startApplication();
 
