@@ -1336,7 +1336,61 @@ container.appendChild(img);
   const givenAppointments = appointments.filter(
     item => item.status === "Given"
   );
+function normalizeArchiveSearch(value) {
+  return String(value || "").trim().toLowerCase();
+}
 
+function filterArchiveItems(items, search) {
+  const query = normalizeArchiveSearch(search);
+
+  if (!query) return items;
+
+  return items.filter(item => {
+    const searchableText = [
+      item.patientName,
+      item.patientPhone,
+      item.appointmentDate,
+      item.complaintDate,
+      item.complaintDetails,
+      item.complaintType
+    ].map(normalizeArchiveSearch).join(" ");
+
+    return searchableText.includes(query);
+  });
+}
+
+let resolvedComplaintsSearch = "";
+let givenAppointmentsSearch = "";
+
+function searchResolvedComplaints(value) {
+  resolvedComplaintsSearch = value;
+
+  const cards = document.querySelectorAll(
+    "#resolvedComplaintsArchive .archive-complaint"
+  );
+
+  const query = normalizeArchiveSearch(value);
+
+  cards.forEach(card => {
+    card.style.display =
+      card.dataset.search.includes(query) ? "" : "none";
+  });
+}
+
+function searchGivenAppointments(value) {
+  givenAppointmentsSearch = value;
+
+  const rows = document.querySelectorAll(
+    "#givenAppointmentsArchive tbody tr"
+  );
+
+  const query = normalizeArchiveSearch(value);
+
+  rows.forEach(row => {
+    row.style.display =
+      row.dataset.search.includes(query) ? "" : "none";
+  });
+}
   function renderAppointmentTable(items) {
     if (!items.length) {
       return '<p class="muted">لا توجد مواعيد في هذه القائمة.</p>';
@@ -1370,8 +1424,14 @@ container.appendChild(img);
       const canUpdate =
         ["Admin", "PatientManager"].includes(currentUser.role);
 
-      html += `
-        <tr>
+    const rowSearchText = [
+  item.patientName,
+  item.patientPhone,
+  item.appointmentDate
+].map(normalizeArchiveSearch).join(" ");
+
+html += `
+  <tr data-search="${escapeHTML(rowSearchText)}">
           <td>${escapeHTML(item.patientName)}</td>
           <td>${escapeHTML(item.patientPhone)}</td>
           <td>${escapeHTML(item.appointmentDate)}</td>
@@ -1420,19 +1480,30 @@ container.appendChild(img);
 
   html += renderAppointmentTable(activeAppointments);
 
-  html += `
-    <details class="card" style="margin-top:20px;">
-      <summary style="cursor:pointer;font-weight:bold;padding:10px;">
-        المواعيد التي تم إعطاؤها (${givenAppointments.length})
-      </summary>
-      <div style="margin-top:15px;">
+ html += `
+  <details class="card" style="margin-top:20px;">
+    <summary style="cursor:pointer;font-weight:bold;padding:10px;">
+      المواعيد التي تم إعطاؤها (${givenAppointments.length})
+    </summary>
+
+    <div style="margin-top:15px;">
+
+      <input
+        type="text"
+        id="givenAppointmentsSearch"
+        placeholder="ابحث بالاسم أو رقم التليفون أو التاريخ..."
+        value="${escapeHTML(givenAppointmentsSearch)}"
+        oninput="searchGivenAppointments(this.value)"
+        style="width:100%;padding:12px;margin-bottom:15px;box-sizing:border-box;"
+      >
+
+      <div id="givenAppointmentsArchive">
         ${renderAppointmentTable(givenAppointments)}
       </div>
-    </details>
-  `;
 
-  $("appointmentsContainer").innerHTML = html;
-}
+    </div>
+  </details>
+`;
  async function saveAppointmentStatus(appointmentId) {
   try {
     const status = document.getElementById(
@@ -2077,45 +2148,43 @@ function renderComplaints(complaints) {
       <div style="margin-top:15px;">
   `;
 
-  html += resolvedComplaints.length
-    ? resolvedComplaints.map(renderComplaintCard).join("")
-    : '<p class="muted">لا توجد شكاوى محلولة حتى الآن.</p>';
+ html += `
+  <input
+    type="text"
+    id="resolvedComplaintsSearch"
+    placeholder="ابحث بالاسم أو رقم التليفون أو التاريخ..."
+    value="${escapeHTML(resolvedComplaintsSearch)}"
+    oninput="searchResolvedComplaints(this.value)"
+    style="width:100%;padding:12px;margin-bottom:15px;box-sizing:border-box;"
+  >
 
-  html += `
-      </div>
-    </details>
-  `;
+  <div id="resolvedComplaintsArchive">
+`;
 
-  $("complaintsContainer").innerHTML = html;
+html += resolvedComplaints.length
+  ? resolvedComplaints.map(item => {
+      const searchText = [
+        item.patientName,
+        item.patientPhone,
+        item.complaintDate,
+        item.complaintDetails,
+        item.complaintType
+      ].map(normalizeArchiveSearch).join(" ");
 
-  // تحميل صور وفيديوهات جميع الشكاوى، بما فيها الأرشيف
-  complaints.forEach(item => {
-    const imageIds = [
-      ...new Set([
-        ...(Array.isArray(item.imageURLs) ? item.imageURLs : []),
-        ...(item.imageURL ? [item.imageURL] : [])
-      ].filter(Boolean))
-    ];
+      return `
+        <div
+          class="archive-complaint"
+          data-search="${escapeHTML(searchText)}"
+        >
+          ${renderComplaintCard(item)}
+        </div>
+      `;
+    }).join("")
+  : '<p class="muted">لا توجد شكاوى محلولة حتى الآن.</p>';
 
-    imageIds.forEach((imageId, index) => {
-      loadComplaintAttachment(
-        item.complaintId,
-        imageId,
-        "complaint_image_" + String(item.complaintId) + "_" + index,
-        "image"
-      );
-    });
-
-    if (item.videoURL) {
-      loadComplaintAttachment(
-        item.complaintId,
-        item.videoURL,
-        "complaint_video_" + String(item.complaintId),
-        "video"
-      );
-    }
-  });
-}
+html += `
+  </div>
+`;
   async function updateComplaint(complaintId) {
     const status = $("status_" + complaintId).value;
     const resolutionNotes = $("notes_" + complaintId).value.trim();
