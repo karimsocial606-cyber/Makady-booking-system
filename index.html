@@ -1773,50 +1773,71 @@ const labNotes = $("lab-notes-" + appointmentId).value;
       $("employeesContainer").textContent = error.message;
     }
   }
-
-  function renderEmployees(employees) {
-    if (!employees.length) {
-      $("employeesContainer").innerHTML =
-        '<p class="muted">لا يوجد موظفون.</p>';
-      return;
-    }
-
-    let html = `
-      <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>الاسم</th>
-            <th>الإيميل</th>
-            <th>الوظيفة</th>
-            <th>الفرع</th>
-            <th>القسم</th>
-            <th>نوع الزيارة</th>
-            <th>الحجز</th>
-            <th>المتابعة</th>
-          </tr>
-        </thead>
-        <tbody>
-    `;
-
-    employees.forEach(employee => {
-      html += `
-        <tr>
-          <td>${escapeHTML(employee.name)}</td>
-          <td>${escapeHTML(employee.email)}</td>
-          <td>${escapeHTML(employee.role)}</td>
-          <td>${escapeHTML(employee.branch || "-")}</td>
-          <td>${escapeHTML(employee.department || "-")}</td>
-          <td>${employee.bookingAccess ? "مسموح" : "غير مسموح"}</td>
-          <td>${employee.followUpAccess ? "مسموح" : "غير مسموح"}</td>
-        </tr>
-      `;
-    });
-
-    html += "</tbody></table></div>";
-    $("employeesContainer").innerHTML = html;
+async function deleteEmployeeAccount(employeeId) {
+  if (!confirm("هل أنت متأكد من حذف هذا الموظف؟")) {
+    return;
   }
 
+  try {
+    await api("deleteEmployee", {
+      employeeId: employeeId
+    });
+
+    alert("تم حذف الموظف بنجاح");
+
+    await loadEmployees();
+
+  } catch (error) {
+    alert(error.message || "حدث خطأ أثناء حذف الموظف");
+  }
+}
+  function renderEmployees(employees) {
+  if (!employees.length) {
+    $("employeesContainer").innerHTML =
+      '<p class="muted">لا يوجد موظفون.</p>';
+    return;
+  }
+
+  let html = `
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>الإيميل</th>
+          <th>الوظيفة</th>
+          <th>الفرع</th>
+          <th>القسم</th>
+          <th>الحجز</th>
+          <th>المتابعة</th>
+          <th>إجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  employees.forEach(employee => {
+    html += `
+      <tr>
+        <td>${escapeHTML(employee.name)}</td>
+        <td>${escapeHTML(employee.email)}</td>
+        <td>${escapeHTML(employee.role)}</td>
+        <td>${escapeHTML(employee.branch || "-")}</td>
+        <td>${escapeHTML(employee.department || "-")}</td>
+        <td>${employee.bookingAccess ? "مسموح" : "غير مسموح"}</td>
+        <td>${employee.followUpAccess ? "مسموح" : "غير مسموح"}</td>
+        <td>
+          <button onclick="deleteEmployeeAccount('${escapeHTML(employee.employeeId)}')">
+            حذف
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += "</tbody></table></div>";
+  $("employeesContainer").innerHTML = html;
+}
   // ==========================
   // المرضى
   // ==========================
