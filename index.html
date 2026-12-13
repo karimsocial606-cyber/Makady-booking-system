@@ -1429,6 +1429,13 @@ function renderAppointmentTable(items) {
 
   const isLabManager = currentUser.role === "LabManager";
 
+const showLabStatus = [
+  "LabManager",
+  "PatientManager",
+  "Admin",
+  "CenterManager"
+].includes(currentUser.role);
+
   let html = `
     <div class="table-wrap">
       <table>
@@ -1442,7 +1449,7 @@ function renderAppointmentTable(items) {
             <th>الفرع</th>
             <th>القسم</th>
             <th>نوع الزيارة</th>
-            ${isLabManager ? "<th>حالة المعمل</th>" : ""}
+           ${showLabStatus ? "<th>حالة المعمل</th>" : ""}
             <th>حالة الموعد</th>
             <th>الإجراء</th>
           </tr>
@@ -1481,8 +1488,8 @@ function renderAppointmentTable(items) {
         <td>${escapeHTML(item.department)}</td>
         <td>${escapeHTML(item.visitType || "-")}</td>
 
-        ${
-          isLabManager
+       ${
+         showLabStatus
             ? `<td>${
                 item.labStatus === "Ready"
                   ? "جاهزة"
