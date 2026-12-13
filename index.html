@@ -986,7 +986,11 @@ container.appendChild(img);
     idToken = response.credential;
 
     try {
-      const result = await api("login");
+     const result = await api("login");
+console.log("LOGIN RESULT:", result);
+
+currentUser = result.user;
+console.log("USER DATA:", JSON.stringify(currentUser));
      currentUser = result.user;
 console.log("USER DATA:", JSON.stringify(currentUser));
 
