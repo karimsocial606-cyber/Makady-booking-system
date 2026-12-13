@@ -1364,8 +1364,10 @@ function updateAppointmentVisitTypes() {
   }
 
   async function loadAppointments() {
-    if (!currentUser.bookingAccess) return;
-
+    if (
+  !currentUser.bookingAccess &&
+  !currentUser.labAccess
+) return;
     try {
       const result = await api("getAppointments");
       renderAppointments(result.appointments || []);
