@@ -1364,17 +1364,26 @@ function updateAppointmentVisitTypes() {
   }
 
   async function loadAppointments() {
-    if (
-  !currentUser.bookingAccess &&
-  !currentUser.labAccess
-) return;
-    try {
-      const result = await api("getAppointments");
-      renderAppointments(result.appointments || []);
-    } catch (error) {
-      $("appointmentsContainer").textContent = error.message;
-    }
+  const container = $("appointmentsContainer");
+
+  if (!currentUser.bookingAccess && !currentUser.labAccess) {
+    container.textContent = "ليس لديك صلاحية عرض المواعيد";
+    return;
   }
+
+  container.textContent = "جاري تحميل المواعيد...";
+
+  try {
+    const result = await api("getAppointments");
+
+    console.log("APPOINTMENTS RESULT:", result);
+
+    renderAppointments(result.appointments || []);
+
+  } catch (error) {
+    container.textContent = "خطأ في تحميل المواعيد: " + error.message;
+  }
+}
 
  function normalizeArchiveSearch(value) {
   return String(value || "").trim().toLowerCase();
