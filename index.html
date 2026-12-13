@@ -1329,36 +1329,43 @@ container.appendChild(img);
   }
 
   function renderAppointments(appointments) {
-    if (!appointments.length) {
-      $("appointmentsContainer").innerHTML =
-        '<p class="muted">لا توجد مواعيد مسجلة.</p>';
-      return;
+  const activeAppointments = appointments.filter(
+    item => item.status !== "Given"
+  );
+
+  const givenAppointments = appointments.filter(
+    item => item.status === "Given"
+  );
+
+  function renderAppointmentTable(items) {
+    if (!items.length) {
+      return '<p class="muted">لا توجد مواعيد في هذه القائمة.</p>';
     }
 
     let html = `
       <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>المريض</th>
-            <th>التليفون</th>
-            <th>التاريخ</th>
-            <th>الوقت</th>
-            <th>الدكتور</th>
-            <th>الفرع</th>
-            <th>القسم</th>
-            <th>الحالة</th>
-            <th>الإجراء</th>
-          </tr>
-        </thead>
-        <tbody>
+        <table>
+          <thead>
+            <tr>
+              <th>المريض</th>
+              <th>التليفون</th>
+              <th>التاريخ</th>
+              <th>الوقت</th>
+              <th>الدكتور</th>
+              <th>الفرع</th>
+              <th>القسم</th>
+              <th>الحالة</th>
+              <th>الإجراء</th>
+            </tr>
+          </thead>
+          <tbody>
     `;
 
-    appointments.forEach(item => {
-     const statusText =
-  item.status === "Given"
-    ? "تم إعطاء الموعد"
-    : "لم يتم إعطاء الموعد";
+    items.forEach(item => {
+      const statusText =
+        item.status === "Given"
+          ? "تم إعطاء الموعد"
+          : "لم يتم إعطاء الموعد";
 
       const canUpdate =
         ["Admin", "PatientManager"].includes(currentUser.role);
@@ -1374,26 +1381,58 @@ container.appendChild(img);
           <td>${escapeHTML(item.department)}</td>
           <td>${statusText}</td>
           <td>
-  ${
-    canUpdate
-      ? `
-        <select id="status-${escapeJS(item.appointmentId)}">
-          <option value="NotGiven" ${item.status === "NotGiven" ? "selected" : ""}>لم يتم إعطاء الموعد</option>
-          <option value="Given" ${item.status === "Given" ? "selected" : ""}>تم إعطاء الموعد</option>
-        </select>
-        <button type="button" class="small" onclick="saveAppointmentStatus('${escapeJS(item.appointmentId)}')">حفظ</button>
-      `
-      : "-"
-  }
-</td>
+            ${
+              canUpdate
+                ? `
+                  <select id="status-${escapeJS(item.appointmentId)}">
+                    <option value="NotGiven" ${item.status === "NotGiven" ? "selected" : ""}>
+                      لم يتم إعطاء الموعد
+                    </option>
+                    <option value="Given" ${item.status === "Given" ? "selected" : ""}>
+                      تم إعطاء الموعد
+                    </option>
+                  </select>
+
+                  <button type="button" class="small"
+                    onclick="saveAppointmentStatus('${escapeJS(item.appointmentId)}')">
+                    حفظ
+                  </button>
+                `
+                : "-"
+            }
+          </td>
         </tr>
       `;
     });
 
-    html += "</tbody></table></div>";
-    $("appointmentsContainer").innerHTML = html;
+    html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    return html;
   }
 
+  let html = `
+    <h3>المواعيد المسجلة (${activeAppointments.length})</h3>
+  `;
+
+  html += renderAppointmentTable(activeAppointments);
+
+  html += `
+    <details class="card" style="margin-top:20px;">
+      <summary style="cursor:pointer;font-weight:bold;padding:10px;">
+        المواعيد التي تم إعطاؤها (${givenAppointments.length})
+      </summary>
+      <div style="margin-top:15px;">
+        ${renderAppointmentTable(givenAppointments)}
+      </div>
+    </details>
+  `;
+
+  $("appointmentsContainer").innerHTML = html;
+}
  async function saveAppointmentStatus(appointmentId) {
   try {
     const status = document.getElementById(
@@ -1887,20 +1926,20 @@ console.log("COMPLAINTS DATA:", result.complaints);
   }
 
 function renderComplaints(complaints) {
-  if (!complaints.length) {
-    $("complaintsContainer").innerHTML =
-      '<p class="muted">لا توجد شكاوى للعرض.</p>';
-    return;
-  }
+  const activeComplaints = complaints.filter(
+    item => item.complaintStatus !== "Resolved"
+  );
 
-  let html = "";
+  const resolvedComplaints = complaints.filter(
+    item => item.complaintStatus === "Resolved"
+  );
 
-  complaints.forEach(item => {
+  function renderComplaintCard(item) {
     const statusClass =
-      item.complaintStatus === "Resolved"
-        ? "resolved"
-        : item.complaintStatus === "In Progress"
-          ? "progress"
+      item.complaintStatus === "In Progress"
+        ? "progress"
+        : item.complaintStatus === "Resolved"
+          ? "resolved"
           : "open";
 
     const statusText =
@@ -1912,7 +1951,6 @@ function renderComplaints(complaints) {
 
     const complaintKey = escapeJS(item.complaintId);
 
-    // قراءة الصور الجديدة مع دعم الشكاوى القديمة
     const imageIds = [
       ...new Set([
         ...(Array.isArray(item.imageURLs) ? item.imageURLs : []),
@@ -1922,15 +1960,15 @@ function renderComplaints(complaints) {
 
     const videoId = item.videoURL || "";
 
-    // إنشاء مكان مستقل لكل صورة
-    const imageContainerIds = imageIds.map((imageId, index) =>
-      "complaint_image_" + String(item.complaintId) + "_" + index
+    const imageContainerIds = imageIds.map(
+      (imageId, index) =>
+        "complaint_image_" + String(item.complaintId) + "_" + index
     );
 
     const videoContainerId =
       "complaint_video_" + String(item.complaintId);
 
-    html += `
+    return `
       <div class="card">
 
         <div class="section-title">
@@ -1981,7 +2019,9 @@ function renderComplaints(complaints) {
             ? `
               <div class="complaint-attachment">
                 <p><strong>فيديو الشكوى:</strong></p>
-                <div id="${escapeHTML(videoContainerId)}">جاري تحميل الفيديو...</div>
+                <div id="${escapeHTML(videoContainerId)}">
+                  جاري تحميل الفيديو...
+                </div>
               </div>
             `
             : ""
@@ -1994,7 +2034,6 @@ function renderComplaints(complaints) {
               <h3>تحديث الشكوى</h3>
 
               <div class="form-grid">
-
                 <div class="field">
                   <label>حالة الشكوى</label>
                   <select id="status_${escapeHTML(item.complaintId)}">
@@ -2008,7 +2047,6 @@ function renderComplaints(complaints) {
                   <label>ملاحظات الحل</label>
                   <textarea id="notes_${escapeHTML(item.complaintId)}">${escapeHTML(item.resolutionNotes || "")}</textarea>
                 </div>
-
               </div>
 
               <button class="success small"
@@ -2021,11 +2059,36 @@ function renderComplaints(complaints) {
 
       </div>
     `;
-  });
+  }
+
+  let html = `
+    <h3>متابعة الشكاوى (${activeComplaints.length})</h3>
+  `;
+
+  html += activeComplaints.length
+    ? activeComplaints.map(renderComplaintCard).join("")
+    : '<p class="muted">لا توجد شكاوى مفتوحة أو جاري العمل عليها.</p>';
+
+  html += `
+    <details class="card" style="margin-top:20px;">
+      <summary style="cursor:pointer;font-weight:bold;padding:10px;">
+        الشكاوى المحلولة (${resolvedComplaints.length})
+      </summary>
+      <div style="margin-top:15px;">
+  `;
+
+  html += resolvedComplaints.length
+    ? resolvedComplaints.map(renderComplaintCard).join("")
+    : '<p class="muted">لا توجد شكاوى محلولة حتى الآن.</p>';
+
+  html += `
+      </div>
+    </details>
+  `;
 
   $("complaintsContainer").innerHTML = html;
 
-  // تحميل جميع الصور والفيديوهات
+  // تحميل صور وفيديوهات جميع الشكاوى، بما فيها الأرشيف
   complaints.forEach(item => {
     const imageIds = [
       ...new Set([
