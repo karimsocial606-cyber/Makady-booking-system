@@ -385,7 +385,7 @@
 
     <!-- قسم حجز المواعيد -->
     <section id="bookingSection" class="hidden">
-      <div class="panel">
+      <div class="panel" id="appointmentFormPanel">
         <div class="section-title">
           <h2>حجز المواعيد</h2>
           <button class="secondary" onclick="goHome()">رجوع للرئيسية</button>
@@ -1074,7 +1074,10 @@ container.appendChild(img);
   !currentUser.bookingAccess &&
   !currentUser.labAccess
 );
-
+$("appointmentFormPanel").classList.toggle(
+  "hidden",
+  currentUser.role === "LabManager"
+);
     $("followUpTile").classList.toggle(
       "hidden",
       !(
