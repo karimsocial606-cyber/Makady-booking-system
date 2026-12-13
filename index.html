@@ -419,19 +419,26 @@
             </select>
           </div>
 
-          <div class="field">
-            <label>القسم</label>
-            <select id="appointmentDepartment" onchange="updateAppointmentDoctors()">
-              <option value="">اختر القسم</option>
-            </select>
-          </div>
+         <div class="field">
+  <label>القسم</label>
+  <select id="appointmentDepartment" onchange="updateAppointmentDoctors(); updateAppointmentVisitTypes();">
+    <option value="">اختر القسم</option>
+  </select>
+</div>
 
-          <div class="field">
-            <label>الدكتور</label>
-            <select id="appointmentDoctor">
-              <option value="">اختر الدكتور</option>
-            </select>
-          </div>
+<div class="field hidden" id="appointmentVisitTypeField">
+  <label>نوع الزيارة</label>
+  <select id="appointmentVisitType">
+    <option value="">اختر نوع الزيارة</option>
+  </select>
+</div>
+
+<div class="field">
+  <label>الدكتور</label>
+  <select id="appointmentDoctor">
+    <option value="">اختر الدكتور</option>
+  </select>
+</div>
 
           <div class="field">
             <label>حالة الموعد</label>
@@ -1199,7 +1206,28 @@ container.appendChild(img);
 
     fillSelect("appointmentDoctor", [...new Set(doctors)]);
   }
+function updateAppointmentVisitTypes() {
+  const department = $("appointmentDepartment").value;
+  const field = $("appointmentVisitTypeField");
+  const select = $("appointmentVisitType");
 
+  const visitTypes = (bookingOptions.visitTypes || [])
+    .filter(item => item.department === department);
+
+  if (visitTypes.length === 0) {
+    field.classList.add("hidden");
+    select.innerHTML =
+      '<option value="">اختر نوع الزيارة</option>';
+    return;
+  }
+
+  field.classList.remove("hidden");
+
+  fillSelect(
+    "appointmentVisitType",
+    visitTypes.map(item => item.name)
+  );
+}
   function fillEmployeeOptions() {
     fillSelect("employeeBranch", bookingOptions.branches);
 
@@ -1292,6 +1320,7 @@ container.appendChild(img);
       appointmentTime: $("appointmentTime").value,
       branch: $("appointmentBranch").value,
       department: $("appointmentDepartment").value,
+      visitType: $("appointmentVisitType").value,
       doctorName: $("appointmentDoctor").value,
       status: $("appointmentStatus").value,
       notes: $("appointmentNotes").value.trim()
@@ -1429,6 +1458,7 @@ function renderAppointmentTable(items) {
         <td>${escapeHTML(item.doctorName)}</td>
         <td>${escapeHTML(item.branch)}</td>
         <td>${escapeHTML(item.department)}</td>
+        <td>${escapeHTML(item.visitType || "-")}</td>
         <td>${statusText}</td>
         <td>
           ${
@@ -1640,6 +1670,7 @@ async function saveAppointmentStatus(appointmentId) {
             <th>الوظيفة</th>
             <th>الفرع</th>
             <th>القسم</th>
+            <th>نوع الزيارة</th>
             <th>الحجز</th>
             <th>المتابعة</th>
           </tr>
