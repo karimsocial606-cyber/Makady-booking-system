@@ -1070,9 +1070,10 @@ container.appendChild(img);
 
   function configureRole() {
     $("bookingTile").classList.toggle(
-      "hidden",
-      !currentUser.bookingAccess
-    );
+  "hidden",
+  !currentUser.bookingAccess &&
+  !currentUser.labAccess
+);
 
     $("followUpTile").classList.toggle(
       "hidden",
