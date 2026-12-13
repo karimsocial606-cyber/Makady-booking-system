@@ -275,6 +275,37 @@
       .panel { padding: 14px; }
       .login-box { margin: 40px auto; }
     }
+    /* تكبير صور الشكاوى */
+.image-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.92);
+  z-index: 99999;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+
+.image-modal.active {
+  display: flex;
+}
+
+.image-modal img {
+  max-width: 100%;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.image-modal-close {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: #c63c48;
+  font-size: 22px;
+  padding: 8px 15px;
+}
   </style>
 </head>
 
@@ -736,7 +767,19 @@
 
   </section>
 </main>
+<div id="imageModal" class="image-modal"
+     onclick="closeComplaintImage()">
 
+  <button class="image-modal-close"
+          onclick="closeComplaintImage()">
+    ✕
+  </button>
+
+  <img id="enlargedComplaintImage"
+       src=""
+       alt="صورة الشكوى"
+       onclick="event.stopPropagation()">
+</div>
 <script>
   const API_URL = "https://makady-booking-api.karimsocial606.workers.dev/";
   const GOOGLE_CLIENT_ID = "35630835044-u8lo9g8e4qeokdrae4tjj67p5ifkmj4o.apps.googleusercontent.com";
@@ -860,8 +903,13 @@ async function loadComplaintAttachment(
       img.style.borderRadius = "10px";
       img.style.marginTop = "10px";
 
-      container.appendChild(img);
+      img.style.cursor = "zoom-in";
 
+img.onclick = function() {
+  openComplaintImage(fileUrl);
+};
+
+container.appendChild(img);
     } else {
       const video = document.createElement("video");
 
@@ -2009,6 +2057,21 @@ console.log("COMPLAINTS DATA:", result.complaints);
       .replace(/\n/g, "\\n")
       .replace(/\r/g, "\\r");
   }
+  function openComplaintImage(url) {
+  $("enlargedComplaintImage").src = url;
+  $("imageModal").classList.add("active");
+}
+
+function closeComplaintImage() {
+  $("imageModal").classList.remove("active");
+  $("enlargedComplaintImage").src = "";
+}
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") {
+    closeComplaintImage();
+  }
+});
 </script>
 
 </body>
