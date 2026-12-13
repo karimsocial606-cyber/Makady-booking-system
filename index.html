@@ -2074,7 +2074,7 @@ function renderComplaints(complaints) {
           : "مفتوحة";
 
     const complaintKey = escapeJS(item.complaintId);
-
+const canDelete = currentUser && currentUser.role === "Admin";
     const imageIds = [
       ...new Set([
         ...(Array.isArray(item.imageURLs) ? item.imageURLs : []),
@@ -2180,7 +2180,17 @@ function renderComplaints(complaints) {
             `
             : '<p class="muted">عرض فقط - لا توجد صلاحية لتعديل هذه الشكوى.</p>'
         }
-
+${
+  canDelete
+    ? `
+      <button type="button" class="small"
+        style="background:#dc2626;color:white;margin-top:10px;"
+        onclick="deleteComplaintRecord('${complaintKey}')">
+        حذف الشكوى
+      </button>
+    `
+    : ""
+}
       </div>
     `;
   }
@@ -2329,6 +2339,31 @@ document.addEventListener("keydown", function(event) {
     closeComplaintImage();
   }
 });
+  async function deleteComplaintRecord(complaintId) {
+  if (!currentUser || currentUser.role !== "Admin") {
+    alert("غير مسموح لك بحذف الشكاوى");
+    return;
+  }
+
+  const confirmed = confirm(
+    "هل أنت متأكد من حذف الشكوى نهائيًا؟ سيتم حذف مرفقاتها أيضًا."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await api("deleteComplaint", {
+      complaintId: complaintId
+    });
+
+    alert("تم حذف الشكوى بنجاح");
+
+    await loadComplaints();
+
+  } catch (error) {
+    alert(error.message || "حدث خطأ أثناء حذف الشكوى");
+  }
+}
 </script>
 
 </body>
