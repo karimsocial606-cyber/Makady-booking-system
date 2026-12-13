@@ -1750,7 +1750,8 @@ container.appendChild(img);
     responsibleDoctor: $("complaintResponsibleDoctor").value
   };
 
-  const imageFile = $("complaintImage").files[0];
+  // قراءة كل الصور المختارة
+  const imageFiles = Array.from($("complaintImage").files || []);
   const videoFile = $("complaintVideo").files[0];
 
   if (
@@ -1763,9 +1764,16 @@ container.appendChild(img);
     return;
   }
 
-  for (const file of [imageFile, videoFile]) {
-    if (file && file.size > 50 * 1024 * 1024) {
-      showMessage("newComplaintMessage", "حجم الملف أكبر من 50 ميجا", "error");
+  // التحقق من حجم كل صورة والفيديو
+  const allFiles = [...imageFiles, ...(videoFile ? [videoFile] : [])];
+
+  for (const file of allFiles) {
+    if (file.size > 50 * 1024 * 1024) {
+      showMessage(
+        "newComplaintMessage",
+        "حجم الملف " + file.name + " أكبر من 50 ميجا",
+        "error"
+      );
       return;
     }
   }
@@ -1780,15 +1788,20 @@ container.appendChild(img);
       throw new Error("تم حفظ الشكوى لكن لم يتم استلام رقمها");
     }
 
-    if (imageFile) {
+    // رفع الصور واحدة واحدة
+    for (const imageFile of imageFiles) {
       await uploadComplaintAttachment(result.complaintId, imageFile);
     }
 
+    // رفع الفيديو بعد انتهاء رفع الصور
     if (videoFile) {
       await uploadComplaintAttachment(result.complaintId, videoFile);
     }
 
-    showMessage("newComplaintMessage", "تم تسجيل الشكوى والمرفقات بنجاح");
+    showMessage(
+      "newComplaintMessage",
+      "تم تسجيل الشكوى ورفع جميع المرفقات بنجاح"
+    );
 
     $("complaintType").value = "";
     $("complaintDetails").value = "";
@@ -1800,13 +1813,12 @@ container.appendChild(img);
 
   } catch (error) {
     const message = complaintSaved
-      ? "تم تسجيل الشكوى، لكن حصلت مشكلة في رفع المرفق: " + error.message
+      ? "تم تسجيل الشكوى، لكن حصلت مشكلة في رفع أحد المرفقات: " + error.message
       : error.message;
 
     showMessage("newComplaintMessage", message, "error");
   }
 }
-
 async function uploadComplaintAttachment(complaintId, file) {
   let stage = "إنشاء جلسة الرفع";
 
@@ -1874,7 +1886,7 @@ console.log("COMPLAINTS DATA:", result.complaints);
     }
   }
 
- function renderComplaints(complaints) {
+function renderComplaints(complaints) {
   if (!complaints.length) {
     $("complaintsContainer").innerHTML =
       '<p class="muted">لا توجد شكاوى للعرض.</p>';
@@ -1900,11 +1912,20 @@ console.log("COMPLAINTS DATA:", result.complaints);
 
     const complaintKey = escapeJS(item.complaintId);
 
-    const imageId = item.imageURL || "";
+    // قراءة الصور الجديدة مع دعم الشكاوى القديمة
+    const imageIds = [
+      ...new Set([
+        ...(Array.isArray(item.imageURLs) ? item.imageURLs : []),
+        ...(item.imageURL ? [item.imageURL] : [])
+      ].filter(Boolean))
+    ];
+
     const videoId = item.videoURL || "";
 
-    const imageContainerId =
-      "complaint_image_" + String(item.complaintId);
+    // إنشاء مكان مستقل لكل صورة
+    const imageContainerIds = imageIds.map((imageId, index) =>
+      "complaint_image_" + String(item.complaintId) + "_" + index
+    );
 
     const videoContainerId =
       "complaint_video_" + String(item.complaintId);
@@ -1938,11 +1959,18 @@ console.log("COMPLAINTS DATA:", result.complaints);
         </p>
 
         ${
-          imageId
+          imageIds.length
             ? `
               <div class="complaint-attachment">
-                <p><strong>صورة الشكوى:</strong></p>
-                <div id="${imageContainerId}">جاري تحميل الصورة...</div>
+                <p><strong>صور الشكوى (${imageIds.length}):</strong></p>
+                ${imageContainerIds.map((containerId, index) => `
+                  <div
+                    id="${escapeHTML(containerId)}"
+                    style="margin-bottom:12px;"
+                  >
+                    جاري تحميل الصورة ${index + 1}...
+                  </div>
+                `).join("")}
               </div>
             `
             : ""
@@ -1953,7 +1981,7 @@ console.log("COMPLAINTS DATA:", result.complaints);
             ? `
               <div class="complaint-attachment">
                 <p><strong>فيديو الشكوى:</strong></p>
-                <div id="${videoContainerId}">جاري تحميل الفيديو...</div>
+                <div id="${escapeHTML(videoContainerId)}">جاري تحميل الفيديو...</div>
               </div>
             `
             : ""
@@ -1997,16 +2025,23 @@ console.log("COMPLAINTS DATA:", result.complaints);
 
   $("complaintsContainer").innerHTML = html;
 
-  // تحميل الصور والفيديوهات بعد عرض بطاقات الشكاوى
+  // تحميل جميع الصور والفيديوهات
   complaints.forEach(item => {
-    if (item.imageURL) {
+    const imageIds = [
+      ...new Set([
+        ...(Array.isArray(item.imageURLs) ? item.imageURLs : []),
+        ...(item.imageURL ? [item.imageURL] : [])
+      ].filter(Boolean))
+    ];
+
+    imageIds.forEach((imageId, index) => {
       loadComplaintAttachment(
         item.complaintId,
-        item.imageURL,
-        "complaint_image_" + String(item.complaintId),
+        imageId,
+        "complaint_image_" + String(item.complaintId) + "_" + index,
         "image"
       );
-    }
+    });
 
     if (item.videoURL) {
       loadComplaintAttachment(
@@ -2018,7 +2053,6 @@ console.log("COMPLAINTS DATA:", result.complaints);
     }
   });
 }
-
   async function updateComplaint(complaintId) {
     const status = $("status_" + complaintId).value;
     const resolutionNotes = $("notes_" + complaintId).value.trim();
