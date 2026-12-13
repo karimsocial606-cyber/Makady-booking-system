@@ -833,7 +833,7 @@
  async function api(action, payload = {}) {
   if (!idToken) throw new Error("سجل الدخول الأول");
 
-  const savedSecret = BACKEND_SHARED_SECRET;
+  const savedSecret = "هنا_نحتاج_قيمة_السر_نفسها";
 
   const response = await fetch(API_URL, {
     method: "POST",
