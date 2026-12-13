@@ -1024,9 +1024,12 @@ container.appendChild(img);
       fillComplaintDoctors();
       fillFollowUpBranches();
 
-      if (currentUser.bookingAccess) {
-        await loadAppointments();
-      }
+     if (
+  currentUser.bookingAccess ||
+  currentUser.labAccess
+) {
+  await loadAppointments();
+}
 
       if (canSeeComplaints()) {
         await loadComplaints();
@@ -1424,6 +1427,8 @@ function renderAppointmentTable(items) {
     return '<p class="muted">لا توجد مواعيد في هذه القائمة.</p>';
   }
 
+  const isLabManager = currentUser.role === "LabManager";
+
   let html = `
     <div class="table-wrap">
       <table>
@@ -1436,7 +1441,9 @@ function renderAppointmentTable(items) {
             <th>الدكتور</th>
             <th>الفرع</th>
             <th>القسم</th>
-            <th>الحالة</th>
+            <th>نوع الزيارة</th>
+            ${isLabManager ? "<th>حالة المعمل</th>" : ""}
+            <th>حالة الموعد</th>
             <th>الإجراء</th>
           </tr>
         </thead>
@@ -1452,6 +1459,10 @@ function renderAppointmentTable(items) {
       ["Admin", "PatientManager"].includes(currentUser.role);
 
     const canDelete = currentUser.role === "Admin";
+
+    const canUpdateLab =
+      isLabManager &&
+      item.labStatus !== "Ready";
 
     const rowSearchText = [
       item.patientName,
@@ -1469,8 +1480,47 @@ function renderAppointmentTable(items) {
         <td>${escapeHTML(item.branch)}</td>
         <td>${escapeHTML(item.department)}</td>
         <td>${escapeHTML(item.visitType || "-")}</td>
+
+        ${
+          isLabManager
+            ? `<td>${
+                item.labStatus === "Ready"
+                  ? "جاهزة"
+                  : item.labStatus === "NotReady"
+                    ? "مش جاهزة"
+                    : "قيد الانتظار"
+              }</td>`
+            : ""
+        }
+
         <td>${statusText}</td>
+
         <td>
+          ${
+            canUpdateLab
+              ? `
+                <select id="lab-status-${escapeJS(item.appointmentId)}">
+                  <option value="Ready">جاهزة</option>
+                  <option value="NotReady"
+                    ${item.labStatus === "NotReady" ? "selected" : ""}>
+                    مش جاهزة
+                  </option>
+                </select>
+
+                <textarea
+                  id="lab-notes-${escapeJS(item.appointmentId)}"
+                  placeholder="سبب عدم الجاهزية (اختياري)"
+                  rows="2"
+                >${escapeHTML(item.labNotes || "")}</textarea>
+
+                <button type="button" class="small"
+                  onclick="saveLabStatus('${escapeJS(item.appointmentId)}')">
+                  حفظ حالة المعمل
+                </button>
+              `
+              : ""
+          }
+
           ${
             canUpdate
               ? `
@@ -1503,7 +1553,7 @@ function renderAppointmentTable(items) {
               : ""
           }
 
-          ${!canUpdate && !canDelete ? "-" : ""}
+          ${!canUpdateLab && !canUpdate && !canDelete ? "-" : ""}
         </td>
       </tr>
     `;
@@ -1572,6 +1622,24 @@ async function saveAppointmentStatus(appointmentId) {
     });
 
     alert("تم تحديث حالة الموعد بنجاح");
+    await loadAppointments();
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+  async function saveLabStatus(appointmentId) {
+  const labStatus = $("lab-status-" + appointmentId).value;
+  const labNotes = $("lab-notes-" + appointmentId).value;
+
+  try {
+    await api("updateLabStatus", {
+      appointmentId,
+      labStatus,
+      labNotes
+    });
+
+    alert("تم تحديث حالة المعمل بنجاح");
     await loadAppointments();
 
   } catch (error) {
