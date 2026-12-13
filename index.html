@@ -1412,6 +1412,8 @@ function renderAppointmentTable(items) {
     const canUpdate =
       ["Admin", "PatientManager"].includes(currentUser.role);
 
+    const canDelete = currentUser.role === "Admin";
+
     const rowSearchText = [
       item.patientName,
       item.patientPhone,
@@ -1446,8 +1448,22 @@ function renderAppointmentTable(items) {
                   حفظ
                 </button>
               `
-              : "-"
+              : ""
           }
+
+          ${
+            canDelete
+              ? `
+                <button type="button" class="small"
+                  style="background:#dc2626;color:white;margin-top:5px;"
+                  onclick="deleteAppointmentRecord('${escapeJS(item.appointmentId)}')">
+                  حذف
+                </button>
+              `
+              : ""
+          }
+
+          ${!canUpdate && !canDelete ? "-" : ""}
         </td>
       </tr>
     `;
@@ -1461,7 +1477,6 @@ function renderAppointmentTable(items) {
 
   return html;
 }
-
 function renderAppointments(appointments) {
   const activeAppointments = appointments.filter(
     item => item.status !== "Given"
@@ -1521,6 +1536,31 @@ async function saveAppointmentStatus(appointmentId) {
 
   } catch (error) {
     alert(error.message);
+  }
+}
+  async function deleteAppointmentRecord(appointmentId) {
+  if (currentUser.role !== "Admin") {
+    alert("غير مسموح لك بحذف المواعيد");
+    return;
+  }
+
+  const confirmed = confirm(
+    "هل أنت متأكد من حذف هذا الموعد نهائيًا؟"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await api("deleteAppointment", {
+      appointmentId: appointmentId
+    });
+
+    alert("تم حذف الموعد بنجاح");
+
+    await loadAppointments();
+
+  } catch (error) {
+    alert(error.message || "حدث خطأ أثناء حذف الموعد");
   }
 }
   // ==========================
