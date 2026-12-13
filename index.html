@@ -1720,7 +1720,8 @@ const labNotes = $("lab-notes-" + appointmentId).value;
     const role = $("employeeRole").value;
     const isAdmin = role === "Admin";
 
-    $("employeeBookingAccess").checked = isAdmin || role === "Employee";
+   $("employeeBookingAccess").checked =
+  isAdmin || ["Employee", "PatientManager"].includes(role);
     $("employeeFollowUpAccess").checked =
       ["PatientManager", "FollowUp", "CenterManager"].includes(role);
 
