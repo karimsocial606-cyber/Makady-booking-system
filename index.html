@@ -1328,15 +1328,7 @@ container.appendChild(img);
     }
   }
 
-  function renderAppointments(appointments) {
-  const activeAppointments = appointments.filter(
-    item => item.status !== "Given"
-  );
-
-  const givenAppointments = appointments.filter(
-    item => item.status === "Given"
-  );
-function normalizeArchiveSearch(value) {
+ function normalizeArchiveSearch(value) {
   return String(value || "").trim().toLowerCase();
 }
 
@@ -1365,30 +1357,13 @@ let givenAppointmentsSearch = "";
 function searchResolvedComplaints(value) {
   resolvedComplaintsSearch = value;
 
-  const cards = document.querySelectorAll(
+  const query = normalizeArchiveSearch(value);
+
+  document.querySelectorAll(
     "#resolvedComplaintsArchive .archive-complaint"
-  );
-
-  const query = normalizeArchiveSearch(value);
-
-  cards.forEach(card => {
+  ).forEach(card => {
     card.style.display =
-      card.dataset.search.includes(query) ? "" : "none";
-  });
-}
-
-function searchGivenAppointments(value) {
-  givenAppointmentsSearch = value;
-
-  const rows = document.querySelectorAll(
-    "#givenAppointmentsArchive tbody tr"
-  );
-
-  const query = normalizeArchiveSearch(value);
-
-  rows.forEach(row => {
-    row.style.display =
-      row.dataset.search.includes(query) ? "" : "none";
+      (card.dataset.search || "").includes(query) ? "" : "none";
   });
 }
 
