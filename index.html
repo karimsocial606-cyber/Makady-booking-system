@@ -833,6 +833,8 @@
  async function api(action, payload = {}) {
   if (!idToken) throw new Error("سجل الدخول الأول");
 
+  const savedSecret = BACKEND_SHARED_SECRET;
+
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {
@@ -841,6 +843,7 @@
     body: JSON.stringify({
       action: action,
       idToken: idToken,
+      secret: savedSecret,
       payload: payload
     })
   });
