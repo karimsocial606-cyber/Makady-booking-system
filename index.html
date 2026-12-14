@@ -853,13 +853,19 @@ async function api(action, payload = {}) {
     throw new Error("استجابة السيرفر غير مفهومة");
   }
 
-  if (!response.ok || !result.success) {
-    throw new Error(result.message || "حدث خطأ في الاتصال");
-  }
+if (!response.ok || !result.success) {
+  console.error("API ERROR DETAILS:", {
+    action: action,
+    status: response.status,
+    result: result
+  });
 
-  return result;
+  throw new Error(
+    "Action: " + action +
+    " | Status: " + response.status +
+    " | Error: " + (result.message || "Unknown error")
+  );
 }
-
 // تحميل صور وفيديوهات الشكاوى
 async function loadComplaintAttachment(
   complaintId,
