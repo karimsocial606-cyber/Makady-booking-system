@@ -306,6 +306,101 @@
   font-size: 22px;
   padding: 8px 15px;
 }
+    .checkbox-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.department-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.department-option input {
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+    .employees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.employee-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+  min-width: 0;
+}
+
+.employee-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.employee-card-header h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #17365d;
+  overflow-wrap: anywhere;
+}
+
+.employee-role {
+  background: #eef3f9;
+  color: #17365d;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.employee-info p {
+  margin: 10px 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.employee-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
+.employee-actions button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .employees-grid {
+    grid-template-columns: 1fr;
+  }
+}
   </style>
 </head>
 
@@ -515,8 +610,7 @@
   </select>
            <div class="field hidden" id="employeeDepartmentsField">
   <label>الأقسام المسؤول عنها</label>
-  <select id="employeeDepartments" multiple size="5">
-  </select>
+  <div id="employeeDepartments" class="checkbox-list"></div>
   <small class="muted">
     تقدر تختار أكثر من قسم.
   </small>
@@ -525,11 +619,11 @@
 
 <div class="field hidden" id="employeeDoctorsField">
   <label>الدكاترة المسؤول عنهم</label>
-  <select id="employeeDoctors" multiple size="5">
-  </select>
-  <small class="muted">تقدر تختار أكثر من دكتور بالضغط على الأسماء المطلوبة.</small>
+  <div id="employeeDoctors" class="checkbox-list"></div>
+  <small class="muted">
+    تقدر تختار أكثر من دكتور بسهولة.
+  </small>
 </div>
-
         <div class="check-row">
          <label>
   <input type="checkbox" id="employeeBookingAccess" checked>
@@ -1308,19 +1402,66 @@ function fillEmployeeOptions() {
 
     fillSelect("employeeDepartment", uniqueDepartments);
 
-    const multiSelect = $("employeeDepartments");
-    multiSelect.innerHTML = "";
+    const container = $("employeeDepartments");
+    container.innerHTML = "";
 
     uniqueDepartments.forEach(department => {
-      const option = document.createElement("option");
-      option.value = department;
-      option.textContent = department;
-      multiSelect.appendChild(option);
+      const label = document.createElement("label");
+      label.className = "department-option";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = department;
+      checkbox.className = "employee-department-checkbox";
+
+      checkbox.onchange = loadEmployeeDoctors;
+
+      label.appendChild(checkbox);
+      label.appendChild(document.createTextNode(department));
+
+      container.appendChild(label);
     });
 
     $("employeeDoctors").innerHTML = "";
   };
 
+  function loadEmployeeDoctors() {
+    const branch = $("employeeBranch").value;
+    const isPatientManager =
+      $("employeeRole").value === "PatientManager";
+
+    let selectedDepartments = [];
+
+    if (isPatientManager) {
+      selectedDepartments = Array.from(
+        document.querySelectorAll(
+          ".employee-department-checkbox:checked"
+        )
+      ).map(input => input.value);
+    } else {
+      const department = $("employeeDepartment").value;
+      if (department) selectedDepartments = [department];
+    }
+
+    const doctors = bookingOptions.doctors.filter(
+      item =>
+        item.branch === branch &&
+        selectedDepartments.includes(item.department)
+    );
+
+    const select = $("employeeDoctors");
+    select.innerHTML = "";
+
+    doctors.forEach(doctor => {
+      const option = document.createElement("option");
+      option.value = doctor.id;
+      option.textContent = doctor.name;
+      select.appendChild(option);
+    });
+  }
+
+  $("employeeDepartment").onchange = loadEmployeeDoctors;
+}
   function loadEmployeeDoctors() {
     const branch = $("employeeBranch").value;
     const role = $("employeeRole").value;
@@ -1342,15 +1483,25 @@ function fillEmployeeOptions() {
         selectedDepartments.includes(item.department)
     );
 
-    const select = $("employeeDoctors");
-    select.innerHTML = "";
+    const container = $("employeeDoctors");
+container.innerHTML = "";
 
-    doctors.forEach(doctor => {
-      const option = document.createElement("option");
-      option.value = doctor.id;
-      option.textContent = doctor.name;
-      select.appendChild(option);
-    });
+doctors.forEach(doctor => {
+  const label = document.createElement("label");
+  label.className = "department-option";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.value = doctor.id;
+  checkbox.className = "employee-doctor-checkbox";
+
+  label.appendChild(checkbox);
+  label.appendChild(
+    document.createTextNode(doctor.name)
+  );
+
+  container.appendChild(label);
+});
   }
 
   $("employeeDepartment").onchange = loadEmployeeDoctors;
@@ -1845,21 +1996,54 @@ const selectedDepartments = (
   employee.managedDepartments || []
 ).map(String);
 
-Array.from($("employeeDepartments").options).forEach(option => {
-  option.selected = selectedDepartments.includes(
-    String(option.value)
+document.querySelectorAll(
+  ".employee-department-checkbox"
+).forEach(checkbox => {
+  checkbox.checked = selectedDepartments.includes(
+    checkbox.value
   );
 });
 
-if (employee.role === "PatientManager") {
-  $("employeeDepartments").onchange();
-} else {
-  $("employeeDepartment").onchange();
-}
+const branch = $("employeeBranch").value;
+
+const departmentsForDoctors =
+  employee.role === "PatientManager"
+    ? selectedDepartments
+    : [employee.department];
+
+const doctors = bookingOptions.doctors.filter(
+  item =>
+    item.branch === branch &&
+    departmentsForDoctors.includes(item.department)
+);
+
+$("employeeDoctors").innerHTML = "";
+
+doctors.forEach(doctor => {
+  const label = document.createElement("label");
+  label.className = "department-option";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.value = doctor.id;
+  checkbox.className = "employee-doctor-checkbox";
+
+  label.appendChild(checkbox);
+  label.appendChild(
+    document.createTextNode(doctor.name)
+  );
+
+  $("employeeDoctors").appendChild(label);
+});
 
 const selectedDoctorIds = (employee.doctorIds || []).map(String);
-Array.from($("employeeDoctors").options).forEach(option => {
-  option.selected = selectedDoctorIds.includes(String(option.value));
+
+document.querySelectorAll(
+  ".employee-doctor-checkbox"
+).forEach(checkbox => {
+  checkbox.checked = selectedDoctorIds.includes(
+    String(checkbox.value)
+  );
 });
 
 updateEmployeeFields();
@@ -1883,13 +2067,19 @@ updateEmployeeFields();
   role: $("employeeRole").value,
   branch: $("employeeBranch").value,
   department: $("employeeDepartment").value,
-     managedDepartments: $("employeeRole").value === "PatientManager"
-  ? Array.from($("employeeDepartments").selectedOptions)
-      .map(option => option.value)
+    managedDepartments: $("employeeRole").value === "PatientManager"
+  ? Array.from(
+      document.querySelectorAll(
+        ".employee-department-checkbox:checked"
+      )
+    ).map(input => input.value)
   : [],
-     doctorIds: $("employeeRole").value === "PatientManager"
-  ? Array.from($("employeeDoctors").selectedOptions)
-      .map(option => option.value)
+   doctorIds: $("employeeRole").value === "PatientManager"
+  ? Array.from(
+      document.querySelectorAll(
+        ".employee-doctor-checkbox:checked"
+      )
+    ).map(input => input.value)
   : [],
   bookingAccess: $("employeeBookingAccess").checked,
   followUpAccess: $("employeeFollowUpAccess").checked,
@@ -1923,7 +2113,13 @@ $("employeeEmail").value = "";
 $("employeeRole").selectedIndex = 0;
 $("employeeBranch").selectedIndex = 0;
 $("employeeDepartment").selectedIndex = 0;
+document.querySelectorAll(
+  ".employee-department-checkbox"
+).forEach(checkbox => {
+  checkbox.checked = false;
+});
 
+$("employeeDoctors").innerHTML = "";
 $("employeeBookingAccess").checked = false;
 $("employeeFollowUpAccess").checked = false;
 $("employeeLabAccess").checked = false;
@@ -1965,57 +2161,75 @@ async function deleteEmployeeAccount(employeeId) {
     alert(error.message || "حدث خطأ أثناء حذف الموظف");
   }
 }
-  function renderEmployees(employees) {
+ function renderEmployees(employees) {
   if (!employees.length) {
     $("employeesContainer").innerHTML =
       '<p class="muted">لا يوجد موظفون.</p>';
     return;
   }
 
-  let html = `
-    <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>الاسم</th>
-          <th>الإيميل</th>
-          <th>الوظيفة</th>
-          <th>الفرع</th>
-          <th>القسم</th>
-          <th>الحجز</th>
-          <th>المتابعة</th>
-          <th>إجراء</th>
-        </tr>
-      </thead>
-      <tbody>
-  `;
+  let html = '<div class="employees-grid">';
 
   employees.forEach(employee => {
-    html += `
-      <tr>
-        <td>${escapeHTML(employee.name)}</td>
-        <td>${escapeHTML(employee.email)}</td>
-        <td>${escapeHTML(employee.role)}</td>
-        <td>${escapeHTML(employee.branch || "-")}</td>
-        <td>${escapeHTML(employee.department || "-")}</td>
-        <td>${employee.bookingAccess ? "مسموح" : "غير مسموح"}</td>
-        <td>${employee.followUpAccess ? "مسموح" : "غير مسموح"}</td>
-       <td>
-  <button type="button"
-    onclick="editEmployeeAccount('${escapeJS(employee.employeeId)}')">
-    تعديل
-  </button>
+    const departments =
+      employee.role === "PatientManager" &&
+      employee.managedDepartments?.length
+        ? employee.managedDepartments.join("، ")
+        : employee.department || "-";
 
-  <button type="button"
-    onclick="deleteEmployeeAccount('${escapeJS(employee.employeeId)}')">
-    حذف
-  </button>
-</td>
-      </tr>
+    html += `
+      <div class="employee-card">
+
+        <div class="employee-card-header">
+          <h3>${escapeHTML(employee.name)}</h3>
+          <span class="employee-role">
+            ${escapeHTML(employee.role)}
+          </span>
+        </div>
+
+        <div class="employee-info">
+          <p><strong>الإيميل:</strong>
+            ${escapeHTML(employee.email)}
+          </p>
+
+          <p><strong>الفرع:</strong>
+            ${escapeHTML(employee.branch || "-")}
+          </p>
+
+          <p><strong>الأقسام:</strong>
+            ${escapeHTML(departments)}
+          </p>
+
+          <p><strong>الحجز:</strong>
+            ${employee.bookingAccess ? "مسموح" : "غير مسموح"}
+          </p>
+
+          <p><strong>المتابعة:</strong>
+            ${employee.followUpAccess ? "مسموح" : "غير مسموح"}
+          </p>
+
+          <p><strong>المعمل:</strong>
+            ${employee.labAccess ? "مسموح" : "غير مسموح"}
+          </p>
+        </div>
+
+        <div class="employee-actions">
+          <button type="button"
+            onclick="editEmployeeAccount('${escapeJS(employee.employeeId)}')">
+            تعديل
+          </button>
+
+          <button type="button"
+            onclick="deleteEmployeeAccount('${escapeJS(employee.employeeId)}')">
+            حذف
+          </button>
+        </div>
+
+      </div>
     `;
   });
 
-  html += "</tbody></table></div>";
+  html += "</div>";
   $("employeesContainer").innerHTML = html;
 }
   // ==========================
