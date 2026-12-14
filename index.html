@@ -573,77 +573,78 @@
         <h3>إضافة موظف جديد</h3>
 
         <div class="form-grid">
-          <div class="field">
-            <label>اسم الموظف</label>
-            <input id="employeeName" placeholder="اسم الموظف">
-          </div>
+  <div class="field">
+    <label>اسم الموظف</label>
+    <input id="employeeName" placeholder="اسم الموظف">
+  </div>
 
-          <div class="field">
-            <label>إيميل Google</label>
-            <input id="employeeEmail" type="email" placeholder="example@gmail.com">
-          </div>
+  <div class="field">
+    <label>إيميل Google</label>
+    <input id="employeeEmail" type="email" placeholder="example@gmail.com">
+  </div>
 
-          <div class="field">
-            <label>الوظيفة</label>
-            <select id="employeeRole" onchange="updateEmployeeFields()">
-              <option value="Employee">موظف</option>
-              <option value="PatientManager">Patient Manager</option>
-              <option value="FollowUp">Follow Up</option>
-              <option value="Doctor">Doctor</option>
-              <option value="CenterManager">Center Manager</option>
-              <option value="LabManager">Lab Manager</option>
-              <option value="Admin">Admin</option>
-            </select>
-          </div>
+  <div class="field">
+    <label>الوظيفة</label>
+    <select id="employeeRole" onchange="updateEmployeeFields()">
+      <option value="Employee">موظف</option>
+      <option value="PatientManager">Patient Manager</option>
+      <option value="FollowUp">Follow Up</option>
+      <option value="Doctor">Doctor</option>
+      <option value="CenterManager">Center Manager</option>
+      <option value="LabManager">Lab Manager</option>
+      <option value="Admin">Admin</option>
+    </select>
+  </div>
 
-          <div class="field">
-            <label>الفرع</label>
-            <select id="employeeBranch">
-              <option value="">اختر الفرع</option>
-            </select>
-          </div>
+  <div class="field">
+    <label>الفرع</label>
+    <select id="employeeBranch">
+      <option value="">اختر الفرع</option>
+    </select>
+  </div>
 
-         <div class="field">
-  <label>القسم</label>
-  <select id="employeeDepartment">
-    <option value="">اختر القسم</option>
-  </select>
-           <div class="field hidden" id="employeeDepartmentsField">
-  <label>الأقسام المسؤول عنها</label>
-  <div id="employeeDepartments" class="checkbox-list"></div>
-  <small class="muted">
-    تقدر تختار أكثر من قسم.
-  </small>
+  <div class="field">
+    <label>القسم</label>
+    <select id="employeeDepartment">
+      <option value="">اختر القسم</option>
+    </select>
+  </div>
+
+  <div class="field hidden" id="employeeDepartmentsField">
+    <label>الأقسام المسؤول عنها</label>
+    <div id="employeeDepartments" class="checkbox-list"></div>
+    <small class="muted">تقدر تختار أكثر من قسم.</small>
+  </div>
+
+  <div class="field hidden" id="employeeDoctorsField">
+    <label>الدكاترة المسؤول عنهم</label>
+    <div id="employeeDoctors" class="checkbox-list"></div>
+    <small class="muted">تقدر تختار أكثر من دكتور بسهولة.</small>
+  </div>
 </div>
+
+<div class="check-row">
+  <label>
+    <input type="checkbox" id="employeeBookingAccess" checked>
+    صلاحية حجز المواعيد
+  </label>
+
+  <label>
+    <input type="checkbox" id="employeeFollowUpAccess">
+    صلاحية قسم المتابعة
+  </label>
+
+  <label>
+    <input type="checkbox" id="employeeLabAccess">
+    صلاحية مسؤول المعمل
+  </label>
 </div>
 
-<div class="field hidden" id="employeeDoctorsField">
-  <label>الدكاترة المسؤول عنهم</label>
-  <div id="employeeDoctors" class="checkbox-list"></div>
-  <small class="muted">
-    تقدر تختار أكثر من دكتور بسهولة.
-  </small>
-</div>
-        <div class="check-row">
-         <label>
-  <input type="checkbox" id="employeeBookingAccess" checked>
-  صلاحية حجز المواعيد
-</label>
-
-<label>
-  <input type="checkbox" id="employeeFollowUpAccess">
-  صلاحية قسم المتابعة
-</label>
-
-<label>
-  <input type="checkbox" id="employeeLabAccess">
-  صلاحية مسؤول المعمل
-</label>
-       <button id="employeeSaveButton" onclick="addEmployee()">
+<button id="employeeSaveButton" onclick="addEmployee()">
   إضافة الموظف
 </button>
-        <div id="employeeMessage" class="message"></div>
-      </div>
+
+<div id="employeeMessage" class="message"></div>
 
       <div class="panel">
         <div class="section-title">
