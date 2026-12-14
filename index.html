@@ -513,6 +513,14 @@
   <select id="employeeDepartment">
     <option value="">اختر القسم</option>
   </select>
+           <div class="field hidden" id="employeeDepartmentsField">
+  <label>الأقسام المسؤول عنها</label>
+  <select id="employeeDepartments" multiple size="5">
+  </select>
+  <small class="muted">
+    تقدر تختار أكثر من قسم.
+  </small>
+</div>
 </div>
 
 <div class="field hidden" id="employeeDoctorsField">
@@ -1280,12 +1288,13 @@ function updateAppointmentVisitTypes() {
     visitTypes.map(item => item.name)
   );
 }
- function fillEmployeeOptions() {
+function fillEmployeeOptions() {
   fillSelect("employeeBranch", bookingOptions.branches);
 
   $("employeeDepartment").innerHTML =
     '<option value="">اختر القسم</option>';
 
+  $("employeeDepartments").innerHTML = "";
   $("employeeDoctors").innerHTML = "";
 
   $("employeeBranch").onchange = function() {
@@ -1295,22 +1304,42 @@ function updateAppointmentVisitTypes() {
       .filter(item => item.branch === branch)
       .map(item => item.name);
 
-    fillSelect(
-      "employeeDepartment",
-      [...new Set(departments)]
-    );
+    const uniqueDepartments = [...new Set(departments)];
+
+    fillSelect("employeeDepartment", uniqueDepartments);
+
+    const multiSelect = $("employeeDepartments");
+    multiSelect.innerHTML = "";
+
+    uniqueDepartments.forEach(department => {
+      const option = document.createElement("option");
+      option.value = department;
+      option.textContent = department;
+      multiSelect.appendChild(option);
+    });
 
     $("employeeDoctors").innerHTML = "";
   };
 
-  $("employeeDepartment").onchange = function() {
+  function loadEmployeeDoctors() {
     const branch = $("employeeBranch").value;
-    const department = this.value;
+    const role = $("employeeRole").value;
+
+    let selectedDepartments = [];
+
+    if (role === "PatientManager") {
+      selectedDepartments = Array.from(
+        $("employeeDepartments").selectedOptions
+      ).map(option => option.value);
+    } else {
+      const department = $("employeeDepartment").value;
+      if (department) selectedDepartments = [department];
+    }
 
     const doctors = bookingOptions.doctors.filter(
       item =>
         item.branch === branch &&
-        item.department === department
+        selectedDepartments.includes(item.department)
     );
 
     const select = $("employeeDoctors");
@@ -1322,7 +1351,10 @@ function updateAppointmentVisitTypes() {
       option.textContent = doctor.name;
       select.appendChild(option);
     });
-  };
+  }
+
+  $("employeeDepartment").onchange = loadEmployeeDoctors;
+  $("employeeDepartments").onchange = loadEmployeeDoctors;
 }
   function fillFollowUpBranches() {
     fillSelect("followUpBranch", bookingOptions.branches);
@@ -1770,7 +1802,7 @@ const labNotes = $("lab-notes-" + appointmentId).value;
   // الموظفون
   // ==========================
 
- function updateEmployeeFields() {
+function updateEmployeeFields() {
   $("employeeBookingAccess").disabled = false;
   $("employeeFollowUpAccess").disabled = false;
   $("employeeLabAccess").disabled = false;
@@ -1782,9 +1814,12 @@ const labNotes = $("lab-notes-" + appointmentId).value;
     "hidden",
     !isPatientManager
   );
-}
-let editingEmployeeId = null;
-  function editEmployeeAccount(employeeId) {
+
+  $("employeeDepartmentsField").classList.toggle(
+    "hidden",
+    !isPatientManager
+  );
+}  function editEmployeeAccount(employeeId) {
     console.log("Employee ID:", employeeId, "Employees:", employeesList);
   const employee = employeesList.find(
     item => String(item.employeeId) === String(employeeId)
@@ -1835,6 +1870,10 @@ updateEmployeeFields();
   role: $("employeeRole").value,
   branch: $("employeeBranch").value,
   department: $("employeeDepartment").value,
+     managedDepartments: $("employeeRole").value === "PatientManager"
+  ? Array.from($("employeeDepartments").selectedOptions)
+      .map(option => option.value)
+  : [],
      doctorIds: $("employeeRole").value === "PatientManager"
   ? Array.from($("employeeDoctors").selectedOptions)
       .map(option => option.value)
