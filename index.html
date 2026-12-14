@@ -1745,7 +1745,7 @@ const labNotes = $("lab-notes-" + appointmentId).value;
 }
 let editingEmployeeId = null;
   function editEmployeeAccount(employeeId) {
-  const employee = employees.find(
+  const employee = employeesList.find(
     item => String(item.employeeId) === String(employeeId)
   );
 
@@ -1795,9 +1795,11 @@ let editingEmployeeId = null;
     try {
       if (editingEmployeeId) {
   await api("updateEmployee", {
-    employeeId: editingEmployeeId,
-    employee: employee
-  });
+  employee: {
+    ...employee,
+    employeeId: editingEmployeeId
+  }
+});
 
   showMessage("employeeMessage", "تم تعديل بيانات الموظف بنجاح");
   editingEmployeeId = null;
@@ -1824,13 +1826,14 @@ await loadEmployees();
       showMessage("employeeMessage", error.message, "error");
     }
   }
-
+let employeesList = [];
   async function loadEmployees() {
     if (currentUser.role !== "Admin") return;
 
     try {
       const result = await api("getEmployeesList");
-      renderEmployees(result.employees || []);
+     employeesList = result.employees || [];
+renderEmployees(employeesList);
     } catch (error) {
       $("employeesContainer").textContent = error.message;
     }
