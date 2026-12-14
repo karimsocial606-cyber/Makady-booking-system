@@ -963,34 +963,42 @@ container.appendChild(img);
   // تسجيل الدخول
   // ==========================
 
-  window.onload = function() {
-    const waitForGoogle = setInterval(() => {
-      if (
-        window.google &&
-        google.accounts &&
-        google.accounts.id
-      ) {
-        clearInterval(waitForGoogle);
+ window.onload = function() {
+  let attempts = 0;
 
-        google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleLogin
-        });
+  const waitForGoogle = setInterval(() => {
+    attempts++;
 
-        google.accounts.id.renderButton(
-          $("googleButton"),
-          {
-            theme: "outline",
-            size: "large",
-            width: 260,
-            text: "signin_with",
-            locale: "ar"
-          }
-        );
-      }
-    }, 300);
-  };
+    if (
+      window.google &&
+      google.accounts &&
+      google.accounts.id
+    ) {
+      clearInterval(waitForGoogle);
 
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleLogin
+      });
+
+      google.accounts.id.renderButton(
+        $("googleButton"),
+        {
+          theme: "outline",
+          size: "large",
+          width: 260,
+          text: "signin_with",
+          locale: "ar"
+        }
+      );
+
+    } else if (attempts >= 17) {
+      clearInterval(waitForGoogle);
+      $("loginMessage").textContent =
+        "تعذر تحميل تسجيل الدخول من Google. حدّث الصفحة وحاول مرة أخرى.";
+    }
+  }, 300);
+};
   async function handleGoogleLogin(response) {
     idToken = response.credential;
 
