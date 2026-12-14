@@ -1758,7 +1758,7 @@ let editingEmployeeId = null;
   }
 
   editingEmployeeId = employee.employeeId;
-
+$("employeeSaveButton").textContent = "حفظ التعديلات";
   $("employeeName").value = employee.name || "";
   $("employeeEmail").value = employee.email || "";
   $("employeeRole").value = employee.role || "";
@@ -1806,7 +1806,7 @@ let editingEmployeeId = null;
 
   showMessage("employeeMessage", "تم تعديل بيانات الموظف بنجاح");
   editingEmployeeId = null;
-
+$("employeeSaveButton").textContent = "إضافة الموظف";
 } else {
   await api("addEmployee", { employee });
 
