@@ -1739,18 +1739,11 @@ const labNotes = $("lab-notes-" + appointmentId).value;
   // الموظفون
   // ==========================
 
-  function updateEmployeeFields() {
-    const role = $("employeeRole").value;
-    const isAdmin = role === "Admin";
-
-   $("employeeBookingAccess").checked =
-  isAdmin || ["Employee", "PatientManager"].includes(role);
-    $("employeeFollowUpAccess").checked =
-      ["PatientManager", "FollowUp", "CenterManager"].includes(role);
-
-    $("employeeBookingAccess").disabled = isAdmin;
-    $("employeeFollowUpAccess").disabled = isAdmin;
-  }
+ function updateEmployeeFields() {
+  $("employeeBookingAccess").disabled = false;
+  $("employeeFollowUpAccess").disabled = false;
+  $("employeeLabAccess").disabled = false;
+}
 
   async function addEmployee() {
     clearMessage("employeeMessage");
