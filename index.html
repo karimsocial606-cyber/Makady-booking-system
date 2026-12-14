@@ -1413,7 +1413,6 @@ function fillEmployeeOptions() {
       checkbox.type = "checkbox";
       checkbox.value = department;
       checkbox.className = "employee-department-checkbox";
-
       checkbox.onchange = loadEmployeeDoctors;
 
       label.appendChild(checkbox);
@@ -1425,87 +1424,52 @@ function fillEmployeeOptions() {
     $("employeeDoctors").innerHTML = "";
   };
 
-  function loadEmployeeDoctors() {
-    const branch = $("employeeBranch").value;
-    const isPatientManager =
-      $("employeeRole").value === "PatientManager";
-
-    let selectedDepartments = [];
-
-    if (isPatientManager) {
-      selectedDepartments = Array.from(
-        document.querySelectorAll(
-          ".employee-department-checkbox:checked"
-        )
-      ).map(input => input.value);
-    } else {
-      const department = $("employeeDepartment").value;
-      if (department) selectedDepartments = [department];
-    }
-
-    const doctors = bookingOptions.doctors.filter(
-      item =>
-        item.branch === branch &&
-        selectedDepartments.includes(item.department)
-    );
-
-    const select = $("employeeDoctors");
-    select.innerHTML = "";
-
-    doctors.forEach(doctor => {
-      const option = document.createElement("option");
-      option.value = doctor.id;
-      option.textContent = doctor.name;
-      select.appendChild(option);
-    });
-  }
-
   $("employeeDepartment").onchange = loadEmployeeDoctors;
 }
-  function loadEmployeeDoctors() {
-    const branch = $("employeeBranch").value;
-    const role = $("employeeRole").value;
 
-    let selectedDepartments = [];
+function loadEmployeeDoctors() {
+  const branch = $("employeeBranch").value;
+  const isPatientManager =
+    $("employeeRole").value === "PatientManager";
 
-    if (role === "PatientManager") {
-      selectedDepartments = Array.from(
-        $("employeeDepartments").selectedOptions
-      ).map(option => option.value);
-    } else {
-      const department = $("employeeDepartment").value;
-      if (department) selectedDepartments = [department];
-    }
+  let selectedDepartments = [];
 
-    const doctors = bookingOptions.doctors.filter(
-      item =>
-        item.branch === branch &&
-        selectedDepartments.includes(item.department)
-    );
-
-    const container = $("employeeDoctors");
-container.innerHTML = "";
-
-doctors.forEach(doctor => {
-  const label = document.createElement("label");
-  label.className = "department-option";
-
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.value = doctor.id;
-  checkbox.className = "employee-doctor-checkbox";
-
-  label.appendChild(checkbox);
-  label.appendChild(
-    document.createTextNode(doctor.name)
-  );
-
-  container.appendChild(label);
-});
+  if (isPatientManager) {
+    selectedDepartments = Array.from(
+      document.querySelectorAll(
+        ".employee-department-checkbox:checked"
+      )
+    ).map(input => input.value);
+  } else {
+    const department = $("employeeDepartment").value;
+    if (department) selectedDepartments = [department];
   }
 
-  $("employeeDepartment").onchange = loadEmployeeDoctors;
-  $("employeeDepartments").onchange = loadEmployeeDoctors;
+  const doctors = bookingOptions.doctors.filter(
+    item =>
+      item.branch === branch &&
+      selectedDepartments.includes(item.department)
+  );
+
+  const container = $("employeeDoctors");
+  container.innerHTML = "";
+
+  doctors.forEach(doctor => {
+    const label = document.createElement("label");
+    label.className = "department-option";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = doctor.id;
+    checkbox.className = "employee-doctor-checkbox";
+
+    label.appendChild(checkbox);
+    label.appendChild(
+      document.createTextNode(doctor.name)
+    );
+
+    container.appendChild(label);
+  });
 }
   function fillFollowUpBranches() {
     fillSelect("followUpBranch", bookingOptions.branches);
