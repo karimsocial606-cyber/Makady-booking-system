@@ -1841,11 +1841,17 @@ async function deleteEmployeeAccount(employeeId) {
         <td>${escapeHTML(employee.department || "-")}</td>
         <td>${employee.bookingAccess ? "مسموح" : "غير مسموح"}</td>
         <td>${employee.followUpAccess ? "مسموح" : "غير مسموح"}</td>
-        <td>
-          <button onclick="deleteEmployeeAccount('${escapeHTML(employee.employeeId)}')">
-            حذف
-          </button>
-        </td>
+       <td>
+  <button type="button"
+    onclick="editEmployeeAccount('${escapeJS(employee.employeeId)}')">
+    تعديل
+  </button>
+
+  <button type="button"
+    onclick="deleteEmployeeAccount('${escapeJS(employee.employeeId)}')">
+    حذف
+  </button>
+</td>
       </tr>
     `;
   });
