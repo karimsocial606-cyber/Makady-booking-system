@@ -1841,10 +1841,23 @@ $("employeeBranch").onchange();
 
 $("employeeDepartment").value = employee.department || "";
 
-$("employeeDepartment").onchange();
+const selectedDepartments = (
+  employee.managedDepartments || []
+).map(String);
+
+Array.from($("employeeDepartments").options).forEach(option => {
+  option.selected = selectedDepartments.includes(
+    String(option.value)
+  );
+});
+
+if (employee.role === "PatientManager") {
+  $("employeeDepartments").onchange();
+} else {
+  $("employeeDepartment").onchange();
+}
 
 const selectedDoctorIds = (employee.doctorIds || []).map(String);
-
 Array.from($("employeeDoctors").options).forEach(option => {
   option.selected = selectedDoctorIds.includes(String(option.value));
 });
