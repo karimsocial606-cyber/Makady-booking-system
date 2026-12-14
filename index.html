@@ -508,13 +508,19 @@
             </select>
           </div>
 
-          <div class="field">
-            <label>القسم</label>
-            <select id="employeeDepartment">
-              <option value="">اختر القسم</option>
-            </select>
-          </div>
-        </div>
+         <div class="field">
+  <label>القسم</label>
+  <select id="employeeDepartment">
+    <option value="">اختر القسم</option>
+  </select>
+</div>
+
+<div class="field hidden" id="employeeDoctorsField">
+  <label>الدكاترة المسؤول عنهم</label>
+  <select id="employeeDoctors" multiple size="5">
+  </select>
+  <small class="muted">تقدر تختار أكثر من دكتور بالضغط على الأسماء المطلوبة.</small>
+</div>
 
         <div class="check-row">
          <label>
@@ -1274,33 +1280,50 @@ function updateAppointmentVisitTypes() {
     visitTypes.map(item => item.name)
   );
 }
-  function fillEmployeeOptions() {
-    fillSelect("employeeBranch", bookingOptions.branches);
+ function fillEmployeeOptions() {
+  fillSelect("employeeBranch", bookingOptions.branches);
 
-    $("employeeDepartment").innerHTML =
-      '<option value="">اختر القسم</option>';
+  $("employeeDepartment").innerHTML =
+    '<option value="">اختر القسم</option>';
 
-    $("employeeBranch").onchange = function() {
-      const branch = this.value;
-console.log("Selected branch:", branch);
-console.log("All departments:", bookingOptions.departments);
-console.log(
-  "Matched departments:",
-  bookingOptions.departments.filter(
-    item => item.branch === branch
-  )
-);
-      const departments = bookingOptions.departments
-        .filter(item => item.branch === branch)
-        .map(item => item.name);
+  $("employeeDoctors").innerHTML = "";
 
-      fillSelect(
-        "employeeDepartment",
-        [...new Set(departments)]
-      );
-    };
-  }
+  $("employeeBranch").onchange = function() {
+    const branch = this.value;
 
+    const departments = bookingOptions.departments
+      .filter(item => item.branch === branch)
+      .map(item => item.name);
+
+    fillSelect(
+      "employeeDepartment",
+      [...new Set(departments)]
+    );
+
+    $("employeeDoctors").innerHTML = "";
+  };
+
+  $("employeeDepartment").onchange = function() {
+    const branch = $("employeeBranch").value;
+    const department = this.value;
+
+    const doctors = bookingOptions.doctors.filter(
+      item =>
+        item.branch === branch &&
+        item.department === department
+    );
+
+    const select = $("employeeDoctors");
+    select.innerHTML = "";
+
+    doctors.forEach(doctor => {
+      const option = document.createElement("option");
+      option.value = doctor.id;
+      option.textContent = doctor.name;
+      select.appendChild(option);
+    });
+  };
+}
   function fillFollowUpBranches() {
     fillSelect("followUpBranch", bookingOptions.branches);
 
@@ -1751,6 +1774,14 @@ const labNotes = $("lab-notes-" + appointmentId).value;
   $("employeeBookingAccess").disabled = false;
   $("employeeFollowUpAccess").disabled = false;
   $("employeeLabAccess").disabled = false;
+
+  const isPatientManager =
+    $("employeeRole").value === "PatientManager";
+
+  $("employeeDoctorsField").classList.toggle(
+    "hidden",
+    !isPatientManager
+  );
 }
 let editingEmployeeId = null;
   function editEmployeeAccount(employeeId) {
@@ -1770,8 +1801,20 @@ $("employeeSaveButton").textContent = "حفظ التعديلات";
   $("employeeEmail").value = employee.email || "";
   $("employeeRole").value = employee.role || "";
   $("employeeBranch").value = employee.branch || "";
-  $("employeeDepartment").value = employee.department || "";
 
+$("employeeBranch").onchange();
+
+$("employeeDepartment").value = employee.department || "";
+
+$("employeeDepartment").onchange();
+
+const selectedDoctorIds = (employee.doctorIds || []).map(String);
+
+Array.from($("employeeDoctors").options).forEach(option => {
+  option.selected = selectedDoctorIds.includes(String(option.value));
+});
+
+updateEmployeeFields();
   $("employeeBookingAccess").checked = employee.bookingAccess === true;
   $("employeeFollowUpAccess").checked = employee.followUpAccess === true;
   $("employeeLabAccess").checked = employee.labAccess === true;
@@ -1792,6 +1835,10 @@ $("employeeSaveButton").textContent = "حفظ التعديلات";
   role: $("employeeRole").value,
   branch: $("employeeBranch").value,
   department: $("employeeDepartment").value,
+     doctorIds: $("employeeRole").value === "PatientManager"
+  ? Array.from($("employeeDoctors").selectedOptions)
+      .map(option => option.value)
+  : [],
   bookingAccess: $("employeeBookingAccess").checked,
   followUpAccess: $("employeeFollowUpAccess").checked,
   labAccess: $("employeeLabAccess").checked
