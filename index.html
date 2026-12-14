@@ -1745,6 +1745,7 @@ const labNotes = $("lab-notes-" + appointmentId).value;
 }
 let editingEmployeeId = null;
   function editEmployeeAccount(employeeId) {
+    console.log("Employee ID:", employeeId, "Employees:", employeesList);
   const employee = employeesList.find(
     item => String(item.employeeId) === String(employeeId)
   );
