@@ -832,10 +832,12 @@
 
 async function api(action, payload = {}) {
   if (!idToken) throw new Error("سجل الدخول الأول");
-console.log("SENDING API REQUEST:", {
-  action: action,
-  payload: payload
-});
+
+  console.log("SENDING API REQUEST:", {
+    action: action,
+    payload: payload
+  });
+
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {
@@ -856,18 +858,21 @@ console.log("SENDING API REQUEST:", {
     throw new Error("استجابة السيرفر غير مفهومة");
   }
 
-if (!response.ok || !result.success) {
-  console.error("API ERROR DETAILS:", {
-    action: action,
-    status: response.status,
-    result: result
-  });
+  if (!response.ok || !result.success) {
+    console.error("API ERROR DETAILS:", {
+      action: action,
+      status: response.status,
+      result: result
+    });
 
-  throw new Error(
-    "Action: " + action +
-    " | Status: " + response.status +
-    " | Error: " + (result.message || "Unknown error")
-  );
+    throw new Error(
+      "Action: " + action +
+      " | Status: " + response.status +
+      " | Error: " + (result.message || "Unknown error")
+    );
+  }
+
+  return result;
 }
 // تحميل صور وفيديوهات الشكاوى
 async function loadComplaintAttachment(
