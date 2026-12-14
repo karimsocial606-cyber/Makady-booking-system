@@ -1096,54 +1096,53 @@ console.log("CURRENT USER:", currentUser);
         .includes(currentUser.role);
   }
 
-  function configureRole() {
-    $("bookingTile").classList.toggle(
-  "hidden",
-  !currentUser.bookingAccess &&
-  !currentUser.labAccess
-);
-$("appointmentFormPanel").classList.toggle(
-  "hidden",
-  currentUser.role === "LabManager"
-);
-    $("followUpTile").classList.toggle(
-      "hidden",
-      !(
-        currentUser.followUpAccess &&
-        ["Admin", "PatientManager", "FollowUp"].includes(currentUser.role)
-      )
-    );
+ function configureRole() {
+  $("bookingTile").classList.toggle(
+    "hidden",
+    !currentUser.bookingAccess &&
+    !currentUser.labAccess
+  );
 
-    $("employeesTile").classList.toggle(
-      "hidden",
-      currentUser.role !== "Admin"
-    );
+  $("appointmentFormPanel").classList.toggle(
+    "hidden",
+    currentUser.role === "LabManager" ||
+    !currentUser.bookingAccess
+  );
 
-    $("complaintsTile").classList.toggle(
-      "hidden",
-      !canSeeComplaints()
-    );
+  $("followUpTile").classList.toggle(
+    "hidden",
+    !currentUser.followUpAccess
+  );
 
-    $("complaintFilterContainer").classList.toggle(
-      "hidden",
-      currentUser.role !== "PatientManager"
-    );
+  $("employeesTile").classList.toggle(
+    "hidden",
+    currentUser.role !== "Admin"
+  );
 
-    if (
-      currentUser.role === "PatientManager" &&
-      currentUser.followUpAccess
-    ) {
-      $("followUpBranch").value = currentUser.branch || "";
-      $("followUpBranch").disabled = true;
-      updateFollowUpDoctors();
-    }
+  $("complaintsTile").classList.toggle(
+    "hidden",
+    !canSeeComplaints()
+  );
 
-    if (currentUser.role === "Admin") {
-      $("employeeRole").value = "Employee";
-      updateEmployeeFields();
-    }
+  $("complaintFilterContainer").classList.toggle(
+    "hidden",
+    currentUser.role !== "PatientManager"
+  );
+
+  if (
+    currentUser.role === "PatientManager" &&
+    currentUser.followUpAccess
+  ) {
+    $("followUpBranch").value = currentUser.branch || "";
+    $("followUpBranch").disabled = true;
+    updateFollowUpDoctors();
   }
 
+  if (currentUser.role === "Admin") {
+    $("employeeRole").value = "Employee";
+    updateEmployeeFields();
+  }
+}
   function showSection(sectionId) {
     const sections = [
       "homeSection",
