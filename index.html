@@ -1282,7 +1282,14 @@ function updateAppointmentVisitTypes() {
 
     $("employeeBranch").onchange = function() {
       const branch = this.value;
-
+console.log("Selected branch:", branch);
+console.log("All departments:", bookingOptions.departments);
+console.log(
+  "Matched departments:",
+  bookingOptions.departments.filter(
+    item => item.branch === branch
+  )
+);
       const departments = bookingOptions.departments
         .filter(item => item.branch === branch)
         .map(item => item.name);
