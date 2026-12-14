@@ -1743,7 +1743,36 @@ const labNotes = $("lab-notes-" + appointmentId).value;
   $("employeeFollowUpAccess").disabled = false;
   $("employeeLabAccess").disabled = false;
 }
+let editingEmployeeId = null;
+  function editEmployeeAccount(employeeId) {
+  const employee = employees.find(
+    item => String(item.employeeId) === String(employeeId)
+  );
 
+  if (!employee) {
+    alert("لم يتم العثور على بيانات الموظف");
+    return;
+  }
+
+  editingEmployeeId = employee.employeeId;
+
+  $("employeeName").value = employee.name || "";
+  $("employeeEmail").value = employee.email || "";
+  $("employeeRole").value = employee.role || "";
+  $("employeeBranch").value = employee.branch || "";
+  $("employeeDepartment").value = employee.department || "";
+
+  $("employeeBookingAccess").checked = employee.bookingAccess === true;
+  $("employeeFollowUpAccess").checked = employee.followUpAccess === true;
+  $("employeeLabAccess").checked = employee.labAccess === true;
+
+  $("employeeMessage").textContent = "أنت الآن تعدّل بيانات الموظف";
+
+  $("employeeName").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
   async function addEmployee() {
     clearMessage("employeeMessage");
 
@@ -1764,15 +1793,33 @@ const labNotes = $("lab-notes-" + appointmentId).value;
     }
 
     try {
-      await api("addEmployee", { employee });
+      if (editingEmployeeId) {
+  await api("updateEmployee", {
+    employeeId: editingEmployeeId,
+    employee: employee
+  });
 
-      showMessage("employeeMessage", "تمت إضافة الموظف بنجاح");
+  showMessage("employeeMessage", "تم تعديل بيانات الموظف بنجاح");
+  editingEmployeeId = null;
 
-      $("employeeName").value = "";
-      $("employeeEmail").value = "";
+} else {
+  await api("addEmployee", { employee });
 
-      await loadEmployees();
+  showMessage("employeeMessage", "تمت إضافة الموظف بنجاح");
+}
+     $("employeeName").value = "";
+$("employeeEmail").value = "";
+$("employeeRole").selectedIndex = 0;
+$("employeeBranch").selectedIndex = 0;
+$("employeeDepartment").selectedIndex = 0;
 
+$("employeeBookingAccess").checked = false;
+$("employeeFollowUpAccess").checked = false;
+$("employeeLabAccess").checked = false;
+
+editingEmployeeId = null;
+
+await loadEmployees();
     } catch (error) {
       showMessage("employeeMessage", error.message, "error");
     }
